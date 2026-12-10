@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الرسّام الدخيل — ألعابنا</title>
+<meta name="description" content="لعبة رسم أونلاين للشلّة: الكل بيعرف الكلمة إلا واحد دخيل، وكل واحد بيرسم خط بدوره. اكشفوا الدخيل!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="online.css">
+<style>
+/*
+VOICE: sneaky and giggly. Everyone draws one line at a time; one of you is faking it.
+IDEA: one shared sheet of paper passed around the circle, each friend with their own crayon colour.
+PICTURE: the cream page on a deep plum night, a row of colour chips for the players under it.
+COLOUR and TYPE: plum #241336 into berry #6b2a72, pink accent #ff7fb3, cream page; Lalezar shouts, Cairo text.
+*/
+:root{color-scheme:dark;--bg:#1d0f2c;--bg2:#6b2a72;--acc:#ff7fb3;--acc-ink:#2a0f2e}
+[hidden]{display:none!important}
+#play{justify-content:flex-start;gap:10px;padding-top:58px}
+.strip{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:min(520px,100%)}
+.strip span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:99px;padding:3px 11px 3px 8px;font-weight:700;font-size:14px;border:2px solid transparent}
+.strip span i{width:13px;height:13px;border-radius:50%;flex:none}
+.strip span.me{background:rgba(255,255,255,.24)}
+.strip span.now{border-color:#fff;transform:scale(1.06)}
+.strip span.done{opacity:.55}
+.head{display:flex;align-items:center;gap:10px;width:min(520px,100%)}
+.tag{flex:1;text-align:center;font:400 clamp(22px,7vw,30px)/1.2 Lalezar,Cairo}
+.tag small{display:block;font:700 13px Cairo;opacity:.75}
+.tag .w{color:var(--acc)}
+.tm{font:400 30px/1 Lalezar,Cairo;min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.tm.low{color:#ff8a7a}
+.page{position:relative;width:min(520px,100%);aspect-ratio:4/3;background:#fbf6ea;border-radius:12px;box-shadow:0 8px 0 rgba(0,0,0,.3);overflow:hidden;touch-action:none;outline:4px solid transparent;transition:outline-color .2s}
+.page.mine{outline-color:var(--acc)}
+.page canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.page .ov{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;text-align:center;color:#2a0f2e;font:900 18px Cairo;padding:20px}
+.note{min-height:24px;margin:0;font-weight:900;text-align:center;max-width:520px}
+.role{width:min(440px,100%);border-radius:24px;padding:26px 18px;text-align:center;background:#fbf6ea;color:#2a0f2e;box-shadow:0 8px 0 rgba(0,0,0,.3);display:grid;gap:6px}
+.role.out{background:var(--acc)}
+.role small{font:700 14px Cairo;opacity:.7}
+.role b{font:400 clamp(46px,15vw,70px)/1.1 Lalezar,Cairo}
+.role p{margin:0;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:8px;width:min(520px,100%)}
+.opts button{min-height:56px;border:0;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font:900 17px Cairo;display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid transparent}
+.opts button i{width:14px;height:14px;border-radius:50%}
+.opts button.sel{background:#fff;color:var(--acc-ink);border-color:var(--acc)}
+.opts button:disabled{opacity:.45}
+.opts button .n{font:700 12px Cairo;background:var(--acc);color:var(--acc-ink);border-radius:99px;padding:0 7px}
+.opts button.right{background:#2fbf6a}
+.opts button.wrong{background:#e8463a}
+.res{width:min(520px,100%);text-align:center;display:grid;gap:4px}
+.res h2{color:var(--acc)}
+.res p{margin:0;font-weight:700}
+.row{display:flex;gap:8px;width:min(520px,100%)}
+.row .big,.row .ghost{flex:1}
+</style>
+</head>
+<body>
+<a class="home" href="index.html">→ ألعابنا</a>
+
+<section id="lobby" class="screen on">
+  <h1>الرسّام الدخيل</h1>
+  <p class="sub">الكل بيعرف الكلمة السرية إلا واحد دخيل. بترسموا مع بعض على نفس الورقة، كل واحد خط بدوره. الدخيل لازم يندمج… وإنتو لازم تكشفوه!</p>
+  <div class="card">
+    <input id="nm" maxlength="14" placeholder="اسمك" aria-label="اسمك">
+    <button class="big" id="create">أنشئ غرفة</button>
+    <div class="or">أو ادخل لغرفة صاحبك</div>
+    <input id="code" inputmode="numeric" maxlength="4" placeholder="كود الغرفة" aria-label="كود الغرفة">
+    <button class="ghost" id="joinB">ادخل</button>
+  </div>
+  <div class="err" id="err"></div>
+</section>
+
+<section id="wait" class="screen">
+  <p class="sub">كود الغرفة — خلّي الباقيين يدخلوه</p>
+  <div class="code" id="codeShow"></div>
+  <div class="plist" id="wplist"></div>
+  <button class="big" id="startB" style="max-width:440px">ابدأوا</button>
+  <p class="wait" id="wmsg"></p>
+</section>
+
+<section id="play" class="screen">
+  <div class="strip" id="strip"></div>
+  <div class="head"><div class="tag" id="tag"></div><div class="tm" id="tm"></div></div>
+  <div class="role" id="role" hidden></div>
+  <div class="page" id="page"><canvas id="cv"></canvas><div class="ov" id="ov"></div></div>
+  <p class="note" id="note"></p>
+  <div class="opts" id="opts"></div>
+  <div class="res" id="res"></div>
+  <div class="row" id="hostRow" hidden><button class="big" id="nextB">جولة جديدة</button><button class="ghost" id="endB">خلصنا</button></div>
+  <button class="big" id="readyB" style="max-width:440px" hidden>فهمت، يلا!</button>
+</section>
+
+<section id="end" class="screen">
+  <h1 id="champ"></h1>
+  <div class="board" id="board"></div>
+  <button class="big" id="againB" style="max-width:440px">لعبة جديدة</button>
+  <p class="wait" id="emsg"></p>
+</section>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="net.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+/* every category has 9 words: the faker picks from them if he gets caught */
+const CATS={
+ 'حيوانات':['فيل','زرافة','قطة','سمكة','أرنب','جمل','بطريق','أفعى','حلزون'],
+ 'أكل':['بيتزا','شاورما','همبرغر','فلافل','آيس كريم','كعكة','بيضة','منسف','سندويشة'],
+ 'فواكه وخضار':['موزة','بطيخة','تفاحة','عنب','جزرة','بندورة','أناناس','فراولة','خيارة'],
+ 'بالبيت':['كنباية','تلفزيون','سرير','تلاجة','مصباح','ساعة','مراية','كرسي','باب'],
+ 'مواصلات':['سيارة','طيارة','بسكليت','سفينة','قطار','صاروخ','باص','موتور','هليكوبتر'],
+ 'أماكن':['بحر','مدرسة','مستشفى','جبل','ملعب','صحرا','مطعم','حديقة','مسجد'],
+ 'طبيعة':['شمس','قمر','شجرة','وردة','غيمة','نجمة','قوس قزح','بركان','شلال'],
+ 'أشياء':['نظارة','مفتاح','تلفون','مظلة','شنطة','قلم','كاميرا','تاج','بالون'],
+ 'رياضة':['كرة قدم','سباحة','كاراتيه','تنس','سلة','ملاكمة','تزلج','ركض','غولف']
+};
+const CAT_NAMES=Object.keys(CATS);
+const PAL=['#e8463a','#2f6fe0','#2fbf6a','#f7b500','#8e44ad','#ff7fb3','#1b1b1b','#ff8c1a','#14b8c4','#8b5a2b'];
+const B='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const ROLE=12,TURN=30,VOTE=60,LAST=30;
+const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let actx=null;
+function beep(f,d,t,v){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=t||'triangle';o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.stop(actx.currentTime+d)}catch(e){}}
+
+let st=null,lastKey='',phaseStart=0,tmT=null;
+const H={timer:null,lastOut:null};
+
+const lob=Net.lobby('fake',{joined:h=>{show('wait');$('#startB').style.display=h?'block':'none';$('#wmsg').textContent=h?'بدكم ٣ لاعبين أو أكثر. لما يدخلوا الكل اكبس «ابدأوا».':'استنى صاحب الغرفة يبلّش…';render()}});
+const players=()=>Net.list();
+const meId=()=>{const m=Net.me();return m?m.peer:null};
+const nameOf=peer=>{const p=players().find(x=>x.peer===peer);return p?p.nm:'لاعب طلع'};
+const colOf=peer=>PAL[(st&&st.cols&&st.cols[peer])||0];
+function setSt(s){st=s;Net.set({st:s});render()}
+const drawer=()=>st&&st.ph==='draw'?st.order[st.k%st.order.length]:null;
+const word=()=>st?CATS[st.cat][st.wi]:'';
+
+/* ---------- canvas: one shared page, one stroke per turn ---------- */
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let cur=null,live=null;
+const enc=v=>{const q=Math.max(0,Math.min(4095,Math.round(v*4095)));return B[q>>6]+B[q&63]};
+const dec=(s,i)=>(B.indexOf(s[i])*64+B.indexOf(s[i+1]))/4095;
+const pts=p=>p.map(([x,y])=>enc(x)+enc(y)).join('');
+function fit(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);paint()}
+new ResizeObserver(fit).observe($('#page'));
+function drawPts(str,color,fade){
+  const r=cv.getBoundingClientRect(),W=r.width,Hh=r.height;
+  if(!str||str.length<4)return;
+  ctx.globalAlpha=fade?.35:1;ctx.strokeStyle=color;ctx.lineWidth=6*W/400;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();
+  for(let i=0;i+3<str.length;i+=4){const x=dec(str,i)*W,y=dec(str,i+2)*Hh;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}
+  if(str.length===4){const x=dec(str,0)*W,y=dec(str,2)*Hh;ctx.lineTo(x+.1,y+.1)}
+  ctx.stroke();ctx.globalAlpha=1;
+}
+function paint(){
+  const r=cv.getBoundingClientRect();ctx.fillStyle='#fbf6ea';ctx.fillRect(0,0,r.width,r.height);
+  if(!st||!Array.isArray(st.lines))return;
+  st.lines.forEach(l=>drawPts(l.s,colOf(l.p)));
+  const d=drawer();
+  if(pend&&st.ph==='draw'&&pend.r===st.r&&pend.k===st.k)drawPts(pend.s,colOf(meId()));
+  if(d===meId()&&cur)drawPts(pts(cur),colOf(d));
+  else if(d&&live)drawPts(live,colOf(d));
+}
+const myTurn=()=>st&&st.ph==='draw'&&drawer()===meId()&&!(sent===st.r+':'+st.k);
+let sent='',liveDirty=false;
+const pos=e=>{const r=cv.getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
+cv.addEventListener('pointerdown',e=>{if(!myTurn())return;e.preventDefault();cv.setPointerCapture(e.pointerId);cur=[pos(e)];liveDirty=true;paint()});
+cv.addEventListener('pointermove',e=>{if(!cur)return;const p=pos(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<.008||cur.length>=150)return;cur.push(p);liveDirty=true;paint()});
+let pend=null;
+const up=()=>{if(!cur)return;const s=pts(cur);cur=null;sent=st.r+':'+st.k;pend={r:st.r,k:st.k,s};Net.set({ln:{r:st.r,k:st.k,s},lv:null});
+  beep(784,.08);if(lob.isHost())setTimeout(hostStep,30);render()};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+setInterval(()=>{if(liveDirty&&cur&&st){liveDirty=false;Net.set({lv:{r:st.r,k:st.k,s:pts(cur)}})}},120);
+
+/* ---------- host ---------- */
+function newRound(sc,r){
+  clearTimeout(H.timer);
+  const ps=players();if(ps.length<3){setSt({...(st||{}),ph:'end',sc:sc||{}});return}
+  const ids=ps.map(p=>p.peer);
+  let pool=ids.filter(x=>x!==H.lastOut);if(!pool.length)pool=ids;
+  const out=pool[Math.floor(Math.random()*pool.length)];H.lastOut=out;
+  let order=shuffle(ids);if(order[0]===out)order.push(order.shift());
+  const cols={};order.forEach((p,i)=>cols[p]=i%PAL.length);
+  const cat=CAT_NAMES[Math.floor(Math.random()*CAT_NAMES.length)],wi=Math.floor(Math.random()*9);
+  const s={};ids.forEach(p=>s[p]=(sc&&sc[p])||0);
+  setSt({ph:'role',r,cat,wi,out,order,cols,k:0,laps:ids.length<=6?2:1,lines:[],sc:s,votes:null,caught:null,guess:null,opts:shuffle([0,1,2,3,4,5,6,7,8])});
+  H.timer=setTimeout(()=>{if(st.ph==='role'&&st.r===r)beginDraw()},ROLE*1000+500);
+}
+function beginDraw(){clearTimeout(H.timer);setSt({...st,ph:'draw',k:0,t0:Date.now()});turnTimer()}
+function turnTimer(){clearTimeout(H.timer);const r=st.r,k=st.k;H.timer=setTimeout(()=>{if(st.ph==='draw'&&st.r===r&&st.k===k)advance(null)},TURN*1000+700)}
+function advance(line){
+  const lines=line?[...st.lines,line]:st.lines,k=st.k+1;
+  if(k>=st.order.length*st.laps){clearTimeout(H.timer);setSt({...st,lines,k,ph:'vote'});const r=st.r;H.timer=setTimeout(()=>{if(st.ph==='vote'&&st.r===r)tally()},VOTE*1000+500);return}
+  setSt({...st,lines,k});turnTimer();
+}
+function tally(){
+  clearTimeout(H.timer);
+  const ps=players(),votes={};
+  ps.forEach(p=>{const a=p.a;if(a&&a.r===st.r&&a.v&&a.v!==p.peer)votes[p.peer]=a.v});
+  const cnt={};Object.values(votes).forEach(v=>cnt[v]=(cnt[v]||0)+1);
+  const top=Math.max(0,...Object.values(cnt));const leaders=Object.keys(cnt).filter(x=>cnt[x]===top);
+  const caught=top>0&&leaders.length===1&&leaders[0]===st.out;
+  if(caught){setSt({...st,ph:'last',votes,caught:true});const r=st.r;H.timer=setTimeout(()=>{if(st.ph==='last'&&st.r===r)finish(null)},LAST*1000+500)}
+  else finish(null,votes,false);
+}
+function finish(guess,votes,caught){
+  clearTimeout(H.timer);
+  votes=votes||st.votes||{};caught=caught==null?st.caught:caught;
+  const sc={...st.sc};const right=guess===st.wi;
+  if(!caught)sc[st.out]=(sc[st.out]||0)+3;
+  else if(right)sc[st.out]=(sc[st.out]||0)+2;
+  else Object.keys(sc).forEach(p=>{if(p!==st.out)sc[p]+=1+(votes[p]===st.out?1:0)});
+  setSt({...st,ph:'res',votes,caught,guess,sc});
+}
+function hostStep(){
+  if(!st)return;const ps=players(),ids=new Set(ps.map(p=>p.peer));
+  if(['role','draw','vote','last'].includes(st.ph)&&!ids.has(st.out)){clearTimeout(H.timer);setSt({...st,ph:'res',left:true});return}
+  if(st.ph==='role'){const all=ps.every(p=>p.a&&p.a.r===st.r&&p.a.rd);if(all)beginDraw();return}
+  if(st.ph==='draw'){
+    const d=drawer();
+    if(!ids.has(d)){advance(null);return}
+    const p=ps.find(x=>x.peer===d);const ln=p&&p.pr&&p.pr.ln;
+    if(ln&&ln.r===st.r&&ln.k===st.k&&typeof ln.s==='string'&&ln.s.length<=1200)advance({p:d,s:ln.s});
+    return;
+  }
+  if(st.ph==='vote'){if(ps.every(p=>p.a&&p.a.r===st.r&&p.a.v))tally();return}
+  if(st.ph==='last'){const p=ps.find(x=>x.peer===st.out);const a=p&&p.a;if(a&&a.r===st.r&&typeof a.g==='number')finish(a.g);return}
+}
+
+/* ---------- everyone ---------- */
+function timer(sec){clearTimeout(tmT);const f=()=>{const l=Math.max(0,Math.ceil(sec-(Date.now()-phaseStart)/1000));$('#tm').textContent=l;$('#tm').classList.toggle('low',l<=5);if(l>0)tmT=setTimeout(f,300)};f()}
+function pullLive(){
+  live=null;const d=drawer();if(!d||d===meId())return;
+  const p=players().find(x=>x.peer===d);const lv=p&&p.pr&&p.pr.lv;
+  if(lv&&lv.r===st.r&&lv.k===st.k&&typeof lv.s==='string')live=lv.s;
+}
+function render(){
+  const ps=players(),h=Net.host(),me=meId(),host=lob.isHost();
+  if(!host&&h&&h.st)st=h.st;
+  $('#wplist').innerHTML=ps.map(p=>`<span class="${p.me?'me':''}">${p.nm}${p.host?' (صاحب الغرفة)':''}</span>`).join('');
+  if(host)$('#startB').disabled=ps.length<3;
+  if(!lob.code())return;
+  if(!host&&!h){$('#wmsg').textContent='صاحب الغرفة مش موجود. استنى أو ادخل كود جديد.';show('wait');return}
+  if(!st){show('wait');return}
+  if(st.ph==='end'){
+    show('end');const rows=Object.entries(st.sc||{}).sort((a,b)=>b[1]-a[1]);
+    $('#champ').textContent=rows.length?'البطل: '+nameOf(rows[0][0]):'خلصت اللعبة';
+    $('#board').innerHTML=rows.map(([p,s],i)=>`<div class="${p===me?'me':''}"><span>${i+1}. ${nameOf(p)}</span><span>${s}</span></div>`).join('');
+    $('#againB').style.display=host?'block':'none';$('#emsg').textContent=host?'':'صاحب الغرفة بيقدر يبلّش لعبة جديدة.';return;
+  }
+  show('play');
+  const key=st.r+st.ph+(st.ph==='draw'?st.k:'');
+  if(key!==lastKey){
+    lastKey=key;phaseStart=Date.now();cur=null;live=null;
+    if(st.ph==='role'){sent='';Net.set({a:null,ln:null,lv:null});timer(ROLE);beep(523,.1);setTimeout(()=>beep(659,.12),110)}
+    if(st.ph==='draw'){timer(TURN);if(drawer()===me){beep(880,.12);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}}
+    if(st.ph==='vote'){timer(VOTE);beep(440,.15)}
+    if(st.ph==='last')timer(LAST);
+    if(st.ph==='res'){clearTimeout(tmT);$('#tm').textContent='';const iWon=st.left?false:(st.out===me?(!st.caught||st.guess===st.wi):(st.caught&&st.guess!==st.wi));iWon?(beep(784,.12),setTimeout(()=>beep(1046,.2),120)):beep(220,.2,'square',.04)}
+  }
+  const iOut=st.out===me,d=drawer();
+  const done=st.ph==='draw'?st.k:(st.lines||[]).length;
+  $('#strip').innerHTML=st.order.filter(p=>st.sc[p]!=null).map(p=>`<span class="${p===me?'me':''} ${p===d?'now':''}"><i style="background:${colOf(p)}"></i>${nameOf(p)} · ${st.sc[p]}</span>`).join('');
+  ['#role','#readyB','#hostRow'].forEach(s=>$(s).hidden=true);
+  $('#page').hidden=false;$('#page').classList.remove('mine');
+  $('#opts').innerHTML='';$('#res').innerHTML='';$('#ov').textContent='';$('#note').textContent='';
+  const tag=$('#tag');
+  const secret=iOut?`<small>التصنيف</small>${st.cat} <span class="w">· إنت الدخيل 🤫</span>`:`<small>${st.cat}</small><span class="w">${word()}</span>`;
+
+  if(st.ph==='role'){
+    tag.innerHTML=`الجولة ${st.r}`;$('#page').hidden=true;
+    const r=$('#role');r.hidden=false;r.className='role'+(iOut?' out':'');
+    r.innerHTML=iOut?`<small>التصنيف: ${st.cat}</small><b>إنت الدخيل!</b><p>ما بتعرف الكلمة. ارسم اشي معقول واندمج معهم 😏</p>`
+      :`<small>التصنيف: ${st.cat}</small><b>${word()}</b><p>في واحد بينكم دخيل ما بيعرف الكلمة. ارسم بذكاء: لا تفضحها كثير!</p>`;
+    const rd=Net.me()&&Net.me().a&&Net.me().a.r===st.r&&Net.me().a.rd;
+    $('#readyB').hidden=!!rd;
+    $('#note').textContent=rd?'استنى الباقيين…':'';
+  }
+  if(st.ph==='draw'){
+    tag.innerHTML=secret;pullLive();
+    const total=st.order.length*st.laps;
+    if(myTurn()){$('#page').classList.add('mine');$('#note').textContent=`دورك! ارسم خط واحد بس، بدون ما تشيل إصبعك ✏️ (${st.k+1} من ${total})`;if(!st.lines.length&&!cur)$('#ov').textContent='ارسم هون 👆'}
+    else $('#note').textContent=`${nameOf(d)} عم يرسم… (${st.k+1} من ${total})`;
+    paint();
+  }
+  if(st.ph==='vote'){
+    tag.innerHTML=secret;paint();
+    const my=Net.me()&&Net.me().a;const v=my&&my.r===st.r?my.v:null;
+    $('#note').textContent=v?'صوّتت. استنوا الباقيين… (بتقدر تغيّر رأيك)':'تناقشوا… مين الدخيل؟ صوّت 👇';
+    const nVoted=ps.filter(p=>p.a&&p.a.r===st.r&&p.a.v).length;
+    $('#opts').innerHTML=st.order.filter(p=>p!==me&&ps.some(x=>x.peer===p)).map(p=>`<button data-v="${p}" class="${v===p?'sel':''}"><i style="background:${colOf(p)}"></i>${nameOf(p)}</button>`).join('');
+    $('#res').innerHTML=`<p style="opacity:.75">صوّت ${nVoted} من ${ps.length}</p>`;
+  }
+  if(st.ph==='last'){
+    tag.innerHTML=`<small>${st.cat}</small>انكشف الدخيل!`;paint();
+    if(iOut){$('#note').textContent='انكشفت! 😬 بس إلك فرصة أخيرة: شو الكلمة؟';
+      $('#opts').innerHTML=st.opts.map(i=>`<button data-g="${i}">${CATS[st.cat][i]}</button>`).join('')}
+    else $('#note').textContent=`${nameOf(st.out)} هو الدخيل! هلأ بيحاول يخمّن الكلمة…`;
+  }
+  if(st.ph==='res'){
+    tag.innerHTML=`<small>${st.cat}</small><span class="w">${word()}</span>`;paint();
+    const votes=st.votes||{},cnt={};Object.values(votes).forEach(v=>cnt[v]=(cnt[v]||0)+1);
+    let h2,p1;
+    if(st.left){h2='الدخيل طلع من اللعبة 🏃';p1='ما في نقاط بهالجولة.'}
+    else if(!st.caught){h2=`${nameOf(st.out)} ضحك عليكم! 😂`;p1='الدخيل ما انكشف وأخذ ٣ نقاط.'}
+    else if(st.guess===st.wi){h2=`انكشف ${nameOf(st.out)}… بس عرف الكلمة! 😮`;p1='خمّن «'+word()+'» صح وأخذ نقطتين.'}
+    else{h2=`مسكتوا ${nameOf(st.out)}! 🎉`;p1=(st.guess!=null?'خمّن «'+CATS[st.cat][st.guess]+'» وطلع غلط. ':'ما لحق يخمّن. ')+'الكل أخذ نقطة، واللي صوّت عليه نقطتين.'}
+    $('#res').innerHTML=`<h2>${h2}</h2><p>${p1}</p>`+(Object.keys(cnt).length?`<p style="opacity:.8">الأصوات: ${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([p,n])=>nameOf(p)+' '+n).join(' · ')}</p>`:'');
+    if(host)$('#hostRow').hidden=false;else $('#note').textContent='استنوا صاحب الغرفة يبلّش الجولة الجاية…';
+  }
+}
+$('#readyB').addEventListener('click',()=>{if(!st)return;Net.set({a:{r:st.r,rd:1}});render();if(lob.isHost())setTimeout(hostStep,30)});
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!st)return;
+  if(b.dataset.v&&st.ph==='vote'){Net.set({a:{r:st.r,rd:1,v:b.dataset.v}});beep(660,.06)}
+  if(b.dataset.g!=null&&st.ph==='last'&&st.out===meId()){Net.set({a:{r:st.r,rd:1,g:+b.dataset.g}});$('#opts').querySelectorAll('button').forEach(x=>x.disabled=true)}
+  render();if(lob.isHost())setTimeout(hostStep,30)});
+$('#startB').addEventListener('click',()=>newRound({},1));
+$('#againB').addEventListener('click',()=>newRound({},1));
+$('#nextB').addEventListener('click',()=>newRound(st.sc,st.r+1));
+$('#endB').addEventListener('click',()=>{clearTimeout(H.timer);setSt({...st,ph:'end'})});
+Net.onChange(()=>{if(lob.isHost())hostStep();render()});
+}
+</script>
+</body>
+</html>

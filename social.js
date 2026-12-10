@@ -19,7 +19,8 @@ export const GAMES = {
   rps: { name: 'حجر ورقة مقص', file: 'rps.html' },
   spy: { name: 'الجاسوس أونلاين', file: 'spy-online.html' },
   draw: { name: 'ارسم وخمّن أونلاين', file: 'draw-online.html' },
-  ladder: { name: 'سلّم الكلمات', file: 'ladder.html' }
+  ladder: { name: 'سلّم الكلمات', file: 'ladder.html' },
+  fake: { name: 'الرسّام الدخيل', file: 'fake.html' }
 };
 
 /* ---------- character ---------- */
