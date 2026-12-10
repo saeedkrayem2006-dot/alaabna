@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ألعابنا — ألعاب جماعية للأصحاب على تلفون واحد</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="ألعابنا">
+<meta name="theme-color" content="#ffcf33">
 <meta name="description" content="ألعابنا: ألعاب جماعية مجانية للشلّة بالعربي على تلفون واحد — المبارزة، حرب البالونات، القنبلة الموقوتة، مين الجاسوس، شد الحبل، ارسم وخمّن ومين الأسرع. بدون تنزيل.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
@@ -98,7 +103,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-
     </g></g>
   </svg>
   <h1 class="word">ألعابنا</h1>
-  <p class="tag">١٤ لعبة للشلّة · على تلفون واحد أو كل واحد على تلفونه · مجاناً</p>
+  <p class="tag">١٥ لعبة للشلّة · على تلفون واحد أو كل واحد على تلفونه · مجاناً</p>
 </header>
 
 <main class="wrap">
@@ -128,6 +133,7 @@ const I={
  rps:'<circle cx="28" cy="56" r="18" fill="#fff"/><rect x="46" y="36" width="30" height="40" rx="4" fill="#fff"/><g stroke="#fff" stroke-width="7" stroke-linecap="round"><line x1="88" y1="36" x2="108" y2="76"/><line x1="108" y1="36" x2="88" y2="76"/></g>',
  ladder:'<rect x="14" y="60" width="28" height="28" rx="5" fill="#f3d49c"/><rect x="46" y="60" width="28" height="28" rx="5" fill="#f3d49c"/><rect x="78" y="60" width="28" height="28" rx="5" fill="#f3d49c"/><rect x="46" y="14" width="28" height="28" rx="5" fill="#ffd23f"/><path d="M60 46 V56" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
  drawon:'<rect x="14" y="18" width="92" height="66" rx="6" fill="#fffdf6"/><path d="M28 64 Q36 34 50 52 T78 40" stroke="#2f6fe0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="88" cy="34" r="8" fill="#f7b500"/><path d="M44 84 L60 96 L76 84" fill="#fffdf6"/>',
+ six7:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#2a1640"/><circle cx="36" cy="38" r="17" fill="#ff7a1a"/><text x="36" y="47" text-anchor="middle" font-family="Lalezar,Cairo" font-size="26" fill="#fff">6</text><circle cx="84" cy="58" r="17" fill="#22d3ee"/><text x="84" y="67" text-anchor="middle" font-family="Lalezar,Cairo" font-size="26" fill="#fff">7</text><path d="M48 50 L72 50" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><path d="M36 60 V76 M84 36 V22" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>',
  dodge:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#1d2a5c"/><rect x="20" y="22" width="30" height="30" rx="6" fill="#ff3d7f"/><path d="M27 29 L43 45 M43 29 L27 45" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="70" y="48" width="30" height="30" rx="6" fill="#ff3d7f"/><path d="M77 55 L93 71 M93 55 L77 71" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="38" r="7" fill="#ffd23f"/><path d="M60 46 V64 M60 52 L48 44 M60 52 L72 46 M60 64 L52 78 M60 64 L68 78" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" fill="none"/>',
  fake:'<rect x="14" y="16" width="92" height="68" rx="6" fill="#fbf6ea"/><path d="M26 66 Q38 40 50 58" stroke="#e8463a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 58 Q62 30 76 50" stroke="#2f6fe0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M76 50 Q86 64 94 40" stroke="#2fbf6a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="92" cy="26" r="11" fill="#ff7fb3"/><text x="92" y="32" text-anchor="middle" font-family="Lalezar,Cairo" font-size="17" fill="#2a0f2e">؟</text>',
  spyon:'<rect x="18" y="26" width="84" height="60" rx="6" fill="#d8bf86"/><rect x="18" y="20" width="34" height="12" rx="4" fill="#d8bf86"/><rect x="18" y="32" width="84" height="54" rx="6" fill="#e9d6a8"/><rect x="34" y="46" width="44" height="16" rx="3" fill="none" stroke="#d23a2a" stroke-width="3" transform="rotate(-10 56 54)"/>'
@@ -151,7 +157,7 @@ const file={spyon:'spy-online',drawon:'draw-online'};
 const card=([k,t,d,p,c])=>`<a class="g" href="${file[k]||k}.html" style="--c:${c}"><div class="art"><svg viewBox="0 0 120 100" aria-hidden="true">${I[k]}</svg></div><div class="tx"><b>${t}</b><span>${d}</span><i>${p}</i></div></a>`;
 document.getElementById('one').innerHTML=ONE.map(card).join('');
 document.getElementById('multi').innerHTML=MULTI.map(card).join('');
-document.getElementById('move').innerHTML=[['dodge','اهرب من الـX','مربعات X بتطلع عالكاميرا، زيح بجسمك قبل ما يخلص العد، وفقّع البالونات','١ أو ٢','#ff3d7f']].map(card).join('');
+document.getElementById('move').innerHTML=[['dodge','اهرب من الـX','كلكم قدّام الكاميرا: زيحوا من مربعات X قبل ما يخلص العد، وفقّعوا البالونات','١ لـ٤','#ff3d7f'],['six7','٦٧','إيد ٦ وإيد ٧: نزّل وطلّع بسرعة، وأول واحد بيوصل ٦٧ بيربح','١ لـ٤','#ff7a1a']].map(card).join('');
 
 }
 </script>

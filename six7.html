@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>٦٧ — ألعابنا</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="ألعابنا">
+<meta name="theme-color" content="#ffcf33">
+<meta name="description" content="لعبة ٦٧ بالكاميرا: إيد عليها ٦ وإيد عليها ٧، نزّل وطلّع بسرعة، وأول واحد بيوصل ٦٧ بيربح!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: hype, a little silly, the "six seven" hand meme turned into a race.
+IDEA: your two hands are a scale: 6 on one, 7 on the other, pump them up and down to count.
+PICTURE: mirrored camera full screen, a big glowing 6 and 7 riding on each player's hands, a fat counter over each head, race bars on top.
+COLOUR and TYPE: night navy #10162e, hot orange #ff7a1a for the 6, electric cyan #22d3ee for the 7, player colours red/blue/green/purple; Lalezar numbers, Cairo text.
+*/
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#10162e;color:#fff;font:16px/1.5 Cairo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+.home{position:fixed;top:12px;right:12px;z-index:20;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(0,0,0,.4);color:#fff;font:700 15px Cairo;text-decoration:none}
+#stage{position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+video{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+.panel{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:56px 18px 18px;text-align:center;background:radial-gradient(circle at 50% 0%,#5a2a10,#10162e 70%);overflow:auto}
+h1{font:400 clamp(60px,16vh,120px)/1 Lalezar,Cairo;margin:0;letter-spacing:2px}
+h1 .a{color:#ff7a1a}h1 .b{color:#22d3ee}
+h2{font:400 clamp(26px,7vh,44px)/1.15 Lalezar,Cairo;margin:0}
+.sub{margin:0;opacity:.9;max-width:560px}
+.tips{width:min(560px,100%);display:grid;gap:4px;text-align:start;font-size:15px;background:rgba(255,255,255,.07);border-radius:16px;padding:10px 14px}
+.big{min-height:58px;width:min(480px,100%);border:0;border-radius:18px;background:#ffd23f;color:#10162e;font:400 30px Lalezar,Cairo;box-shadow:0 5px 0 rgba(0,0,0,.35);cursor:pointer}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.ghost{min-height:46px;width:min(480px,100%);border-radius:16px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font:700 17px Cairo}
+.err{color:#ffd0d0;background:rgba(255,60,60,.22);border-radius:12px;padding:8px 12px;max-width:480px}
+.spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:#ffd23f;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.board{display:grid;gap:8px;width:min(480px,100%)}
+.board div{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-radius:16px;font:900 19px Cairo}
+.board span:last-child{font:400 28px/1 Lalezar,Cairo}
+.ctrl{position:fixed;bottom:14px;left:14px;z-index:15;display:flex;gap:8px}
+.ctrl button{min-height:42px;padding:0 14px;border-radius:99px;border:0;background:rgba(0,0,0,.45);color:#fff;font:700 14px Cairo}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+<script src="landscape.js"></script>
+</head>
+<body>
+<a class="home" href="index.html">→ ألعابنا</a>
+<div id="stage"><canvas id="cv"></canvas><video id="vid" playsinline muted></video></div>
+<div class="ctrl" id="ctrl" hidden><button id="flipB">🔄 قلب الكاميرا</button><button id="quitB">✕ وقّف</button></div>
+
+<section class="panel" id="start">
+  <h1><span class="a">6</span><span class="b">7</span></h1>
+  <p class="sub">إيد عليها <b style="color:#ff7a1a">6</b> وإيد عليها <b style="color:#22d3ee">7</b>. نزّل وحدة وطلّع الثانية بسرعة، وكل نزلة بتزيدلك واحد. أول واحد بيوصل <b>67</b> بيربح!</p>
+  <div class="tips">
+    <div>👥 من لاعب لـ٤ لاعبين قدّام نفس الكاميرا. كل واحد إله لون.</div>
+    <div>📱 حطّوا التلفون بالعرض على اشي ثابت، وارجعوا لورا لتبيّن إيديكم وصدركم.</div>
+    <div>🙌 إيديكم قدّامكم وكفوفكم لفوق، وطلّعوا ونزّلوا متل الميزان.</div>
+  </div>
+  <button class="big" id="goB">شغّل الكاميرا ويلا!</button>
+  <p class="err" id="err" hidden></p>
+</section>
+
+<section class="panel" id="load" hidden>
+  <div class="spin"></div>
+  <h2 id="loadT">عم نجهّز الكاميرا…</h2>
+  <p class="sub" id="loadS">أول مرة بياخد كم ثانية.</p>
+</section>
+
+<section class="panel" id="end" hidden>
+  <h2 id="champ"></h2>
+  <div class="board" id="board"></div>
+  <button class="big" id="againB">كمان مرة!</button>
+  <button class="ghost" id="menuB">رجوع</button>
+</section>
+
+<script type="module">
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d'),vid=$('#vid');
+const COLS=[{n:'الأحمر',c:'#ff4d4d'},{n:'الأزرق',c:'#3b8bff'},{n:'الأخضر',c:'#2fd27a'},{n:'البنفسجي',c:'#b06bff'}];
+const MAXP=4,GOAL=67,SIX='#ff7a1a',SEVEN='#22d3ee';
+let facing='user',stream=null,det=null,running=false,raf=0;
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
+
+let actx=null;
+function beep(f,d,t,v){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=t||'triangle';o.frequency.value=f;g.gain.value=v||.07;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.stop(actx.currentTime+d)}catch(e){}}
+const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ar';u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const panel=id=>['start','load','end'].forEach(p=>$('#'+p).hidden=p!==id);
+function err(m){const e=$('#err');e.textContent=m;e.hidden=!m}
+
+async function openCam(){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:960},height:{ideal:540}},audio:false});
+  vid.srcObject=stream;await vid.play();
+}
+async function loadDet(){
+  if(det)return;
+  if(window.__mockDet){det=window.__mockDet;return}
+  const {FilesetResolver,PoseLandmarker}=await import(MP+'/vision_bundle.mjs');
+  const fs=await FilesetResolver.forVisionTasks(MP+'/wasm');
+  const make=delegate=>PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MODEL,delegate},runningMode:'VIDEO',numPoses:MAXP,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});
+  try{det=await make('GPU')}catch(e){det=await make('CPU')}
+}
+
+/* ---------- people ---------- */
+let people=[],lastDet=0;
+const vis=p=>p&&(p.visibility==null||p.visibility>.45);
+function readPeople(now){
+  if(!det||vid.readyState<2||now-lastDet<33)return false;
+  lastDet=now;
+  try{
+    const r=det.detectForVideo(vid,now);
+    people=(r.landmarks||[]).map(lm=>{
+      const sh=[lm[11],lm[12]].filter(vis);
+      const c=sh.length?{x:sh.reduce((a,p)=>a+p.x,0)/sh.length,y:sh.reduce((a,p)=>a+p.y,0)/sh.length}:{x:lm[0].x,y:lm[0].y};
+      return {cx:c.x,cy:c.y,lm};
+    });
+    if(r.close)r.close();
+  }catch(e){}
+  return true;
+}
+const P=[];
+function track(now){
+  const free=people.slice();
+  P.forEach(p=>{
+    let best=-1,bd=.3;
+    free.forEach((q,i)=>{const d=Math.hypot(q.cx-p.cx,(q.cy-p.cy)*.6);if(d<bd){bd=d;best=i}});
+    if(best>=0){p.cx=free[best].cx;p.cy=free[best].cy;p.lm=free[best].lm;p.seen=now;free.splice(best,1)}
+  });
+}
+let view={s:1,ox:0,oy:0};
+function toScreen(nx,ny){const vw=vid.videoWidth,vh=vid.videoHeight;let x=view.ox+nx*vw*view.s;const y=view.oy+ny*vh*view.s;if(facing==='user')x=cv.clientWidth-x;return {x,y}}
+
+/* the two hands, ordered as they appear on screen: left one is 6, right one is 7 */
+function hands(p){
+  const lm=p.lm;if(!lm)return null;
+  const a=lm[15],b=lm[16];if(!vis(a)||!vis(b))return null;
+  const sa=toScreen(a.x,a.y),sb=toScreen(b.x,b.y);
+  return sa.x<=sb.x?{six:sa,seven:sb,nSix:a,nSeven:b}:{six:sb,seven:sa,nSix:b,nSeven:a};
+}
+/* count one every time the higher hand changes sides (with a dead zone so shaking does not count) */
+function step(p,now){
+  const h=hands(p);p.h=h;if(!h)return;
+  const lm=p.lm,shW=Math.max(.04,Math.hypot(lm[11].x-lm[12].x,lm[11].y-lm[12].y));
+  const dy=(h.nSix.y-h.nSeven.y)/shW;// >0: the 7 hand is higher
+  const hipY=Math.min(vis(lm[23])?lm[23].y:1,vis(lm[24])?lm[24].y:1);
+  const inFront=h.nSix.y<hipY+.05&&h.nSeven.y<hipY+.05;
+  const th=.28;
+  const state=dy>th?7:dy<-th?6:p.state;
+  if(inFront&&state!==p.state&&p.state!==0&&now-p.last>90&&G.ph==='race'){
+    p.n=Math.min(GOAL,p.n+1);p.last=now;p.pulse=now;
+    beep(300+p.n*9,.05,'square',.035);
+    if(p.n>=GOAL&&!G.winner){G.winner=p;G.winT=now;setPh('win');say('ستة سبعة! فاز '+COLS[p.id].n);beep(784,.15);setTimeout(()=>beep(1046,.3),150)}
+  }
+  if(state!==p.state)p.state=state;
+}
+
+/* ---------- drawing ---------- */
+function fit(){const d=devicePixelRatio||1;cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);
+function drawVideo(){
+  const W=cv.clientWidth,H=cv.clientHeight,vw=vid.videoWidth||16,vh=vid.videoHeight||9;
+  const s=Math.max(W/vw,H/vh);view={s,ox:(W-vw*s)/2,oy:(H-vh*s)/2};
+  ctx.save();if(facing==='user'){ctx.translate(W,0);ctx.scale(-1,1)}
+  ctx.drawImage(vid,view.ox,view.oy,vw*s,vh*s);ctx.restore();
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function txt(t,x,y,size,col,stroke){ctx.save();ctx.font=`400 ${size}px Lalezar,Cairo`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=size/7;ctx.strokeStyle=stroke||'rgba(16,22,46,.9)';ctx.strokeText(t,x,y);ctx.fillStyle=col||'#fff';ctx.fillText(t,x,y);ctx.restore()}
+function handBadge(pt,label,col,up){
+  const r=Math.max(26,Math.min(44,cv.clientHeight*.07));
+  ctx.save();ctx.shadowColor=col;ctx.shadowBlur=up?28:10;ctx.fillStyle=col;ctx.beginPath();ctx.arc(pt.x,pt.y-r*.6,r,0,7);ctx.fill();ctx.restore();
+  txt(label,pt.x,pt.y-r*.55,r*1.35,'#fff','rgba(0,0,0,.35)');
+}
+function drawPlayer(p,now){
+  if(now-p.seen>1200||!p.lm)return;
+  const h=p.h,head=p.lm[0],top=toScreen(head.x,head.y);
+  if(h){handBadge(h.six,'6',SIX,p.state===6);handBadge(h.seven,'7',SEVEN,p.state===7)}
+  const pulse=Math.max(0,1-(now-p.pulse)/200),size=Math.max(40,cv.clientHeight*.11)*(1+pulse*.25);
+  const y=Math.max(size*.7,top.y-cv.clientHeight*.16);
+  ctx.save();ctx.fillStyle=COLS[p.id].c;ctx.globalAlpha=.9;rr(top.x-size*.85,y-size*.55,size*1.7,size*1.1,size*.4);ctx.fill();ctx.restore();
+  txt(String(p.n),top.x,y+2,size,'#fff','rgba(0,0,0,.3)');
+  if(!h&&G.ph==='race')txt('وين إيديك؟ 🙌',top.x,y+size*.95,Math.max(16,size*.38),'#ffd23f');
+}
+function bars(){
+  const W=cv.clientWidth,H=cv.clientHeight,bw=Math.min(W*.5,460),x0=(W-bw)/2,bh=14;
+  P.forEach((p,i)=>{const y=H-62-(P.length-1-i)*(bh+6)-bh;ctx.fillStyle='rgba(0,0,0,.45)';rr(x0,y,bw,bh,8);ctx.fill();
+    ctx.fillStyle=COLS[p.id].c;const w=Math.max(bh,bw*p.n/GOAL);rr(x0+bw-w,y,w,bh,8);ctx.fill();
+    ctx.font='700 13px Cairo';ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(p.n+' / 67',x0+6,y+bh/2+1)});
+}
+
+/* ---------- game ---------- */
+const G={ph:'',t0:0,winner:null,lastCount:0,stable:0};
+function setPh(ph){G.ph=ph;G.t0=performance.now()}
+function startGame(){P.length=0;G.winner=null;G.stable=0;G.lastCount=0;setPh('calib')}
+function lockPlayers(now){
+  const list=people.slice(0,MAXP).map(q=>({...q,sx:toScreen(q.cx,q.cy).x})).sort((a,b)=>a.sx-b.sx);
+  P.length=0;list.forEach((q,i)=>P.push({id:i,cx:q.cx,cy:q.cy,lm:q.lm,seen:now,n:0,state:0,last:0,pulse:0,h:null}));
+  setPh('count');
+}
+function finish(){
+  running=false;cancelAnimationFrame(raf);$('#ctrl').hidden=true;panel('end');
+  const rows=P.slice().sort((a,b)=>b.n-a.n);
+  const w=G.winner;
+  $('#champ').textContent=w?(P.length===1?`وصلت 67 بـ ${((G.winT-G.raceT)/1000).toFixed(1)} ثانية! 🔥`:`فاز ${COLS[w.id].n}! 🏆`):'خلصت اللعبة';
+  if(w&&P.length===1){const best=+(localStorage.getItem('six7Best')||0),t=(G.winT-G.raceT)/1000;if(!best||t<best)try{localStorage.setItem('six7Best',t.toFixed(1))}catch(e){}}
+  $('#board').innerHTML=rows.map((p,i)=>`<div style="background:${COLS[p.id].c}"><span>${i+1}. لاعب ${p.id+1} (${COLS[p.id].n})</span><span>${p.n}</span></div>`).join('')+
+    (P.length===1?`<div style="background:rgba(255,255,255,.12)"><span>أسرع وقت إلك</span><span>${localStorage.getItem('six7Best')||'—'} ث</span></div>`:'');
+}
+function loop(now){
+  if(!running)return;
+  raf=requestAnimationFrame(loop);
+  const W=cv.clientWidth,H=cv.clientHeight,t=now-G.t0;
+  ctx.clearRect(0,0,W,H);drawVideo();
+  const fresh=readPeople(now);
+  if(G.ph==='calib'){
+    ctx.fillStyle='rgba(16,22,46,.3)';ctx.fillRect(0,0,W,H);
+    const tmp=people.slice(0,MAXP).map(q=>({...q,sx:toScreen(q.cx,q.cy).x})).sort((a,b)=>a.sx-b.sx);
+    tmp.forEach((q,i)=>{const h=toScreen(q.lm[0].x,q.lm[0].y);ctx.fillStyle=COLS[i].c;ctx.beginPath();ctx.arc(h.x,Math.max(30,h.y-50),22,0,7);ctx.fill();txt(String(i+1),h.x,Math.max(30,h.y-48),26)});
+    const n=tmp.length;
+    txt('وقفوا قدّام الكاميرا وإيديكم قدّامكم',W/2,H*.2,Math.min(46,W*.05));
+    if(!n){txt('مش شايف حدا… ارجعوا لورا شوي 🙆',W/2,H*.2+54,Math.min(28,W*.035),'#ff8a7a');G.lastCount=0}
+    else{
+      if(n!==G.lastCount){G.lastCount=n;G.stable=now}
+      const left=Math.max(0,3-Math.floor((now-G.stable)/1000));
+      txt(`شايف ${n} ${n===1?'لاعب':'لاعبين'}! منبلّش بعد ${left}…`,W/2,H*.2+54,Math.min(30,W*.035),'#ffd23f');
+      if(now-G.stable>3000&&t>1500)lockPlayers(now);
+    }
+    return;
+  }
+  if(fresh){track(now);P.forEach(p=>step(p,now))}
+  P.forEach(p=>drawPlayer(p,now));
+  bars();
+  if(G.ph==='count'){
+    const n=3-Math.floor(t/800);
+    if(n!==G.lastN){G.lastN=n;if(n>0){beep(440+n*60,.12);say(String(n))}else{beep(988,.25);say('يلا')}}
+    txt(n>0?String(n):'يلا! 🙌',W/2,H*.5,Math.min(200,H*.4),'#ffd23f');
+    if(t>3200){G.lastN=null;G.raceT=now;setPh('race')}
+  }
+  if(G.ph==='race'){
+    const sec=((now-G.raceT)/1000).toFixed(1);
+    ctx.font='400 30px Lalezar,Cairo';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(sec,W/2,H-24);
+  }
+  if(G.ph==='win'){
+    const w=G.winner;txt('67!',W/2,H*.45,Math.min(220,H*.45),COLS[w.id].c);
+    txt(P.length===1?'وصلت! 🔥':`فاز ${COLS[w.id].n}! 🏆`,W/2,H*.45+Math.min(120,H*.25),Math.min(56,H*.12));
+    if(t>2600)finish();
+  }
+}
+async function go(){
+  err('');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err('هالمتصفح ما بيدعم الكاميرا. جرّب كروم أو سفاري.');return}
+  panel('load');$('#loadT').textContent='عم نفتح الكاميرا…';$('#loadS').textContent='اسمح للموقع يستعمل الكاميرا لما يسألك.';
+  try{await openCam()}catch(e){panel('start');err('ما قدرنا نفتح الكاميرا. اسمح للموقع يستعملها (من إعدادات المتصفح) وجرّب كمان مرة.');return}
+  $('#loadT').textContent='عم نجهّز «العين الذكية»…';$('#loadS').textContent='أول مرة بياخد كم ثانية حسب سرعة النت.';
+  try{await loadDet()}catch(e){panel('start');err('ما زبط تحميل «العين الذكية». تأكد إنك متصل بالإنترنت وجرّب كمان مرة.');return}
+  panel(null);$('#ctrl').hidden=false;fit();running=true;startGame();raf=requestAnimationFrame(loop);
+}
+$('#goB').addEventListener('click',go);
+$('#againB').addEventListener('click',()=>{panel(null);$('#ctrl').hidden=false;running=true;startGame();raf=requestAnimationFrame(loop)});
+$('#menuB').addEventListener('click',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;panel('start')});
+$('#quitB').addEventListener('click',()=>{running=false;cancelAnimationFrame(raf);$('#ctrl').hidden=true;if(P.length)finish();else panel('start')});
+$('#flipB').addEventListener('click',async()=>{facing=facing==='user'?'environment':'user';try{await openCam()}catch(e){facing='user';await openCam().catch(()=>{})}});
+addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});
+</script>
+</body>
+</html>

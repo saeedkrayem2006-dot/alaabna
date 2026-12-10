@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>شد الحبل</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="ألعابنا">
+<meta name="theme-color" content="#ffcf33">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -51,9 +56,11 @@ svg.field{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #count{position:absolute;inset:0;display:grid;place-items:center;font:400 120px Lalezar,Cairo;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.25);pointer-events:none}
 #star{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;display:none;z-index:4;touch-action:none;animation:spin 1.2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+@media (orientation:landscape){.side{top:0!important;bottom:0!important;height:100%;width:50%;transform:none!important;justify-content:flex-start;padding-top:18vh}.side.a{left:0;right:auto;background:linear-gradient(270deg,transparent,#ff5a4e55)}.side.b{right:0;left:auto;background:linear-gradient(90deg,transparent,#3a7bff55)}}
 #quit{position:fixed;top:50%;left:10px;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font:700 18px Cairo;z-index:6;display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
+<script src="landscape.js"></script>
 </head>
 <body>
 <button id="quit" aria-label="رجوع">✕</button>
@@ -96,7 +103,22 @@ const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.togg
 function beep(f,d,t,v){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.type=t||'triangle';o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.stop(actx.currentTime+d)}catch(e){}}
 
 function drawField(){
-  const s=$('#field'),W=s.clientWidth,H=s.clientHeight,cx=W/2,mid=H/2,goal=H*.32;
+  const s=$('#field'),W=s.clientWidth,H=s.clientHeight;
+  if(W>H){// sideways: red pulls to the left, blue to the right
+    const cy=H/2,mid=W/2,goal=W*.32,kx=mid+pos*goal;
+    s.innerHTML=`
+     <line y1="0" x1="${mid-goal}" y2="${H}" x2="${mid-goal}" stroke="#fff" stroke-width="5" stroke-dasharray="14 10" opacity=".9"/>
+     <line y1="0" x1="${mid+goal}" y2="${H}" x2="${mid+goal}" stroke="#fff" stroke-width="5" stroke-dasharray="14 10" opacity=".9"/>
+     <line y1="0" x1="${mid}" y2="${H}" x2="${mid}" stroke="#fff" stroke-width="2" opacity=".5"/>
+     <line y1="${cy}" x1="-10" y2="${cy}" x2="${W+10}" stroke="#8a5a2b" stroke-width="16" stroke-linecap="round"/>
+     <line y1="${cy}" x1="-10" y2="${cy}" x2="${W+10}" stroke="var(--rope)" stroke-width="11" stroke-dasharray="10 6"/>
+     <g transform="translate(${kx} ${cy}) rotate(90)">
+       <path d="M0 0 L-34 -16 L-34 16 Z M0 0 L34 -16 L34 16 Z" fill="#e3262d" stroke="#8d1015" stroke-width="2"/>
+       <circle r="12" fill="#e3262d" stroke="#8d1015" stroke-width="3"/>
+     </g>`;
+    return;
+  }
+  const cx=W/2,mid=H/2,goal=H*.32;
   const ky=mid+pos*goal;
   s.innerHTML=`
    <line x1="0" y1="${mid-goal}" x2="${W}" y2="${mid-goal}" stroke="#fff" stroke-width="5" stroke-dasharray="14 10" opacity=".9"/>
@@ -129,15 +151,15 @@ $('#sb').addEventListener('pointerdown',e=>{e.preventDefault();pull(1)});
 function spawnStar(){
   if(!running)return;
   const st=$('#star'),W=innerWidth,H=innerHeight,side=Math.random()<.5?0:1;
-  st.style.left=(60+Math.random()*(W-120))+'px';
-  st.style.top=(side?H*.6+Math.random()*H*.3:H*.1+Math.random()*H*.3)+'px';
+  if(W>H){st.style.top=(60+Math.random()*(H-120))+'px';st.style.left=(side?W*.6+Math.random()*W*.3:W*.1+Math.random()*W*.3)+'px'}
+  else{st.style.left=(60+Math.random()*(W-120))+'px';st.style.top=(side?H*.6+Math.random()*H*.3:H*.1+Math.random()*H*.3)+'px'}
   st.style.display='block';st.dataset.on='1';
   setTimeout(()=>{st.style.display='none';st.dataset.on=''},1400);
   starT=setTimeout(spawnStar,4000+Math.random()*4000);
 }
 $('#star').addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();if(!running||!e.currentTarget.dataset.on)return;
-  const i=e.clientY<innerHeight/2?0:1;
+  const i=innerWidth>innerHeight?(e.clientX<innerWidth/2?0:1):(e.clientY<innerHeight/2?0:1);
   power[i]=Date.now()+3000;e.currentTarget.style.display='none';e.currentTarget.dataset.on='';
   const s=i?$('#sb'):$('#sa');s.classList.add('power');setTimeout(()=>s.classList.remove('power'),3000);
   beep(1320,.1);setTimeout(()=>beep(1760,.15),80);
