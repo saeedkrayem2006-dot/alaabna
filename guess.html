@@ -124,8 +124,8 @@ function drawCats(){$('#cats').innerHTML=Object.entries(D).map(([k,c])=>{const b
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(b)start(b.dataset.k)});
 async function info(item){const t=item[1];if(cache[t])return cache[t];
   cache[t]=fetch('https://ar.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t)).then(r=>r.ok?r.json():null).then(j=>{if(!j)return null;
-    let img=j.thumbnail&&j.thumbnail.source||'';if(img)img=img.replace(/\/(\d+)px-/,'/800px-');
-    return {img,orig:j.originalimage&&j.originalimage.source,text:j.extract||'',url:j.content_urls&&j.content_urls.mobile&&j.content_urls.mobile.page}}).catch(()=>null);
+    const small=j.thumbnail&&j.thumbnail.source||'';const img=small?small.replace(/\/(\d+)px-/,'/960px-'):'';
+    return {img,orig:small,text:j.extract||'',url:j.content_urls&&j.content_urls.mobile&&j.content_urls.mobile.page}}).catch(()=>null);
   return cache[t]}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function short(t){const s=t.split(/(?<=[.!؟])\s+/);let o='';for(const x of s){if((o+x).length>300&&o)break;o+=(o?' ':'')+x}return o||t.slice(0,300)}
