@@ -43,6 +43,14 @@ h2{font:400 clamp(26px,7vh,44px)/1.15 Lalezar,Cairo;margin:0}
 .board{display:grid;gap:8px;width:min(480px,100%)}
 .board div{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-radius:16px;font:900 19px Cairo}
 .board span:last-child{font:400 28px/1 Lalezar,Cairo}
+.roster{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:56px 14px 14px;background:rgba(16,22,46,.82);backdrop-filter:blur(3px);overflow:auto}
+.roster>:first-child{margin-top:auto}.roster>:last-child{margin-bottom:auto}
+.who{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(760px,100%)}
+.who .pc{width:150px;background:rgba(255,255,255,.08);border-radius:18px;padding:10px;display:grid;gap:8px;justify-items:center;border:3px solid var(--c)}
+.who canvas{width:96px;height:96px;border-radius:50%;background:var(--c);border:4px solid var(--c)}
+.who input{width:100%;min-height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font:700 16px Cairo;text-align:center}
+.row2{display:flex;gap:8px;width:min(480px,100%)}.row2>*{flex:1}
+.board img{width:40px;height:40px;border-radius:50%;vertical-align:middle;margin-inline-start:8px;border:2px solid #fff}
 .ctrl{position:fixed;bottom:14px;left:14px;z-index:15;display:flex;gap:8px}
 .ctrl button{min-height:42px;padding:0 14px;border-radius:99px;border:0;background:rgba(0,0,0,.45);color:#fff;font:700 14px Cairo}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
@@ -66,6 +74,12 @@ h2{font:400 clamp(26px,7vh,44px)/1.15 Lalezar,Cairo;margin:0}
   <div class="spin"></div>
   <h2 id="loadT">عم نجهّز الكاميرا…</h2>
   <p class="sub" id="loadS">أول مرة بياخد كم ثانية.</p>
+</section>
+<section class="roster" id="roster" hidden>
+  <h2>مين بيلعب؟ 📸</h2>
+  <p class="sub">صوّرناكم! اكتبوا أسماءكم، وإذا الصورة مش حلوة صوّروا كمان مرة.</p>
+  <div class="who" id="who"></div>
+  <div class="row2"><button class="ghost" id="reshootB">📸 صوّر كمان مرة</button><button class="big" id="playB" style="min-height:48px;font-size:24px">يلا نبلّش!</button></div>
 </section>
 <section class="panel" id="end" hidden>
   <h2 id="champ"></h2>
@@ -92,19 +106,27 @@ const rr=(x,y,w,h,r)=>Cam.rr(ctx,x,y,w,h,r);
 const txt=(t,x,y,s,c)=>Cam.text(ctx,t,x,y,s,c);
 /* scores along the top, one pill per player in their colour */
 function hud(vals,W,top){
-  ctx.font='400 22px Lalezar,Cairo';const items=Cam.players.map(p=>({p,t:`${p.id+1} · ${vals(p)}`}));items.forEach(i=>i.w=ctx.measureText(i.t).width+26);
+  top=top||14;ctx.font='400 20px Lalezar,Cairo';const items=Cam.players.map(p=>({p,t:`${p.name} · ${vals(p)}`}));items.forEach(i=>i.w=ctx.measureText(i.t).width+58);
   let x=W/2+items.reduce((a,i)=>a+i.w+8,-8)/2;
-  items.forEach(i=>{x-=i.w;ctx.globalAlpha=i.p.dim?.45:1;ctx.fillStyle=i.p.col;rr(x,top||14,i.w,36,18);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i.t,x+i.w/2,(top||14)+19);x-=8;ctx.globalAlpha=1});
+  items.forEach(i=>{x-=i.w;ctx.globalAlpha=i.p.dim?.45:1;ctx.fillStyle=i.p.col;rr(x,top,i.w,38,19);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i.t,x+(i.w-36)/2,top+20);Cam.face(ctx,i.p,x+i.w-20,top+19,16);x-=8;ctx.globalAlpha=1});
+}
+/* a small camera window, for games that draw their own world */
+const pipW=W=>Math.min(W*.22,200);
+function pip(W,H,now){
+  const pw=pipW(W),ph=pw*9/16,px=12,py=Math.max(60,H/2-ph/2);
+  ctx.fillStyle='rgba(16,22,46,.55)';ctx.fillRect(0,0,pw+24,H);
+  ctx.save();rr(px-3,py-3,pw+6,ph+6,12);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fill();rr(px,py,pw,ph,10);ctx.clip();ctx.translate(px,py);
+  Cam.drawVideo(ctx,pw,ph);Cam.players.forEach(p=>Cam.tag(ctx,p,'',{size:12,noSash:false}));ctx.restore();
 }
 function finish(title,rows){
   running=false;cancelAnimationFrame(raf);$('#ctrl').hidden=true;Game.stop&&Game.stop();panel('end');
   $('#champ').textContent=title;
-  $('#board').innerHTML=rows.map(r=>`<div style="background:${r.c}"><span>${r.l}</span><span>${r.v}</span></div>`).join('');
+  $('#board').innerHTML=rows.map(r=>`<div style="background:${r.c}"><span>${r.img?`<img src="${r.img}" alt="">`:''}${r.l}</span><span>${r.v}</span></div>`).join('');
   say(title.replace(/[^؀-ۿ\s!]/g,''));
 }
 function ranking(score,unit){
   const rows=Cam.players.slice().sort((a,b)=>score(b)-score(a));
-  return rows.map((p,i)=>({c:p.col,l:`${i+1}. لاعب ${p.id+1} (${p.name})`,v:score(p)+(unit||'')}));
+  return rows.map((p,i)=>({c:p.col,l:`${i+1}. ${p.name}`,img:p.photo?p.photo.toDataURL('image/jpeg',.8):'',v:score(p)+(unit||'')}));
 }
 function bestRow(key,val,lower){
   let best=+(localStorage.getItem(key)||0);const nb=lower?(!best||val<best):val>best;if(nb){best=val;try{localStorage.setItem(key,val)}catch(e){}}
@@ -194,9 +216,12 @@ const Game={hint:'💃 لما تشتغل الموسيقى ارقصوا، ولم�
 
 function loop(now){
   if(!running)return;raf=requestAnimationFrame(loop);
-  const W=cv.clientWidth,H=cv.clientHeight;ctx.clearRect(0,0,W,H);Cam.drawVideo(ctx,W,H);
+  const W=cv.clientWidth,H=cv.clientHeight;ctx.clearRect(0,0,W,H);
+  const world=phase==='play'&&Game.world;
+  if(world){Cam.W=W;Cam.H=H}else Cam.drawVideo(ctx,W,H);
   const fresh=Cam.detect(now,Game.gap||33);
-  if(phase==='calib'){if(Cam.calibrate(ctx,now,W,H,Game.hint)){phase='play';Game.begin(now,W,H)}return}
+  if(phase==='calib'){if(Cam.calibrate(ctx,now,W,H,Game.hint)){phase='roster';setTimeout(()=>{Cam.snapAll();showRoster()},400)}return}
+  if(phase==='roster'){Cam.players.forEach(p=>Cam.tag(ctx,p,null,{size:20}));return}
   Game.frame(now,W,H,fresh);
 }
 async function go(){
@@ -209,7 +234,18 @@ async function go(){
   try{await Cam.load({masks:!!Game.masks})}catch(e){panel('start');err('ما زبط تحميل «العين الذكية». تأكد إنك متصل بالإنترنت وجرّب كمان مرة.');return}
   begin();
 }
-function begin(){panel(null);$('#ctrl').hidden=false;fit();Cam.players=[];phase='calib';running=true;Game.reset&&Game.reset();raf=requestAnimationFrame(loop)}
+/* "who is playing": photos taken from the camera, names typed by the players */
+function showRoster(){
+  const box=$('#who');box.innerHTML='';
+  Cam.players.forEach(p=>{const d=document.createElement('div');d.className='pc';d.style.setProperty('--c',p.col);
+    const c=document.createElement('canvas');c.width=c.height=128;if(p.photo)c.getContext('2d').drawImage(p.photo,0,0);else{const x=c.getContext('2d');x.fillStyle=p.col;x.fillRect(0,0,128,128)}
+    const i=document.createElement('input');i.value=p.name;i.maxLength=12;i.setAttribute('aria-label','اسم اللاعب '+(p.id+1));i.addEventListener('input',()=>{p.name=i.value.trim()||p.cname});i.addEventListener('focus',()=>i.select());
+    d.append(c,i);box.appendChild(d)});
+  $('#roster').hidden=false;
+}
+$('#reshootB').addEventListener('click',()=>{const n=Cam.snapAll();showRoster();if(!n)beep(200,.2)});
+$('#playB').addEventListener('click',()=>{Cam.players.forEach(p=>{if(!p.name)p.name=p.cname});Cam.saveNames();$('#roster').hidden=true;phase='play';beep(880,.15);Game.begin(performance.now(),cv.clientWidth,cv.clientHeight)});
+function begin(){$('#roster').hidden=true;panel(null);$('#ctrl').hidden=false;fit();Cam.players=[];phase='calib';running=true;Game.reset&&Game.reset();raf=requestAnimationFrame(loop)}
 $('#goB').addEventListener('click',go);
 $('#againB').addEventListener('click',begin);
 $('#menuB').addEventListener('click',()=>{Cam.stop();Cam.det&&0;panel('start')});

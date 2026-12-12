@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>سباق السيارات — ألعابنا</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="ألعابنا">
+<meta name="theme-color" content="#ffcf33">
+<meta name="description" content="سباق سيارات بالكاميرا: ميلوا بجسمكم لتسوقوا، ونطّوا لتقفزوا فوق العرقلات، وأول واحد بيوصل خط النهاية بيربح!">
+<script src="landscape.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: arcade racing, loud and silly.
+IDEA: your body is the steering wheel; jump to hop over the junk.
+PICTURE: top-down roads side by side, one per player, cars in player colours with the player's face as the driver, obstacles scrolling down, the camera in a small window.
+COLOUR and TYPE: asphalt grey and grass green, racing yellow accent #ffd23f; Lalezar numbers, Cairo text.
+*/
+:root{--acc:#ffd23f;--bg:#3a3a44}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#10162e;color:#fff;font:16px/1.5 Cairo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+.home{position:fixed;top:12px;right:12px;z-index:20;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(0,0,0,.4);color:#fff;font:700 15px Cairo;text-decoration:none}
+#stage{position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+video{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+.panel{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:56px 18px 18px;text-align:center;background:radial-gradient(circle at 50% 0%,var(--bg),#10162e 70%);overflow:auto}
+.panel>:first-child{margin-top:auto}.panel>:last-child{margin-bottom:auto}
+h1{font:400 clamp(44px,13vh,96px)/1 Lalezar,Cairo;margin:0;color:var(--acc)}
+h2{font:400 clamp(26px,7vh,44px)/1.15 Lalezar,Cairo;margin:0}
+.sub{margin:0;opacity:.9;max-width:600px}
+.tips{width:min(600px,100%);display:grid;gap:4px;text-align:start;font-size:15px;background:rgba(255,255,255,.07);border-radius:16px;padding:10px 14px}
+.big{min-height:58px;width:min(480px,100%);border:0;border-radius:18px;background:var(--acc);color:#10162e;font:400 30px Lalezar,Cairo;box-shadow:0 5px 0 rgba(0,0,0,.35);cursor:pointer}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.ghost{min-height:46px;width:min(480px,100%);border-radius:16px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font:700 17px Cairo}
+.err{color:#ffd0d0;background:rgba(255,60,60,.22);border-radius:12px;padding:8px 12px;max-width:480px}
+.spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--acc);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.board{display:grid;gap:8px;width:min(480px,100%)}
+.board div{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-radius:16px;font:900 19px Cairo}
+.board span:last-child{font:400 28px/1 Lalezar,Cairo}
+.roster{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:56px 14px 14px;background:rgba(16,22,46,.82);backdrop-filter:blur(3px);overflow:auto}
+.roster>:first-child{margin-top:auto}.roster>:last-child{margin-bottom:auto}
+.who{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(760px,100%)}
+.who .pc{width:150px;background:rgba(255,255,255,.08);border-radius:18px;padding:10px;display:grid;gap:8px;justify-items:center;border:3px solid var(--c)}
+.who canvas{width:96px;height:96px;border-radius:50%;background:var(--c);border:4px solid var(--c)}
+.who input{width:100%;min-height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font:700 16px Cairo;text-align:center}
+.row2{display:flex;gap:8px;width:min(480px,100%)}.row2>*{flex:1}
+.board img{width:40px;height:40px;border-radius:50%;vertical-align:middle;margin-inline-start:8px;border:2px solid #fff}
+.ctrl{position:fixed;bottom:14px;left:14px;z-index:15;display:flex;gap:8px}
+.ctrl button{min-height:42px;padding:0 14px;border-radius:99px;border:0;background:rgba(0,0,0,.45);color:#fff;font:700 14px Cairo}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<a class="home" href="index.html">→ ألعابنا</a>
+<div id="stage"><canvas id="cv"></canvas><video id="vid" playsinline muted></video></div>
+<div class="ctrl" id="ctrl" hidden><button id="flipB">🔄 قلب الكاميرا</button><button id="quitB">✕ وقّف</button></div>
+
+<section class="panel" id="start">
+  <h1>سباق السيارات 🏎️</h1>
+  <p class="sub">كل واحد إله سيارة وطريق، والسواق هو إنت (صورتك جوّا السيارة 😄). ميل بجسمك يمين وشمال لتسوق، ونطّ لتقفز فوق 🚧🪨🛢️📦. خذ ⭐ لتسرّع!</p>
+  <div class="tips"><div>👥 من لاعب لـ٤ لاعبين، كل واحد على طريقه.</div><div>📱 حطّوا التلفون بالعرض على اشي ثابت، وارجعوا لورا لتبيّنوا كاملين.</div><div>↔️ الميلان بالكتاف هو المقود: ميل يمين بتروح يمين، ميل شمال بتروح شمال.</div>
+    <div>🎨 كل لاعب بياخد لون، والكاميرا بتلحقه حتى لو تحرّك أو طلع وفات.</div>
+  </div>
+  <button class="big" id="goB">شغّل الكاميرا ويلا!</button>
+  <p class="err" id="err" hidden></p>
+</section>
+<section class="panel" id="load" hidden>
+  <div class="spin"></div>
+  <h2 id="loadT">عم نجهّز الكاميرا…</h2>
+  <p class="sub" id="loadS">أول مرة بياخد كم ثانية.</p>
+</section>
+<section class="roster" id="roster" hidden>
+  <h2>مين بيلعب؟ 📸</h2>
+  <p class="sub">صوّرناكم! اكتبوا أسماءكم، وإذا الصورة مش حلوة صوّروا كمان مرة.</p>
+  <div class="who" id="who"></div>
+  <div class="row2"><button class="ghost" id="reshootB">📸 صوّر كمان مرة</button><button class="big" id="playB" style="min-height:48px;font-size:24px">يلا نبلّش!</button></div>
+</section>
+<section class="panel" id="end" hidden>
+  <h2 id="champ"></h2>
+  <div class="board" id="board"></div>
+  <button class="big" id="againB">كمان مرة!</button>
+  <button class="ghost" id="menuB">رجوع</button>
+</section>
+
+<script src="cam.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d'),vid=$('#vid');
+let running=false,raf=0,phase='calib';
+let actx=null;
+function ac(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();return actx}
+function beep(f,d,t,v){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=t||'triangle';o.frequency.value=f;g.gain.value=v||.07;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.stop(a.currentTime+d)}catch(e){}}
+const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ar';u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const panel=id=>['start','load','end'].forEach(p=>$('#'+p).hidden=p!==id);
+function err(m){const e=$('#err');e.textContent=m;e.hidden=!m}
+function fit(){const d=devicePixelRatio||1;cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);
+const rr=(x,y,w,h,r)=>Cam.rr(ctx,x,y,w,h,r);
+const txt=(t,x,y,s,c)=>Cam.text(ctx,t,x,y,s,c);
+/* scores along the top, one pill per player in their colour */
+function hud(vals,W,top){
+  top=top||14;ctx.font='400 20px Lalezar,Cairo';const items=Cam.players.map(p=>({p,t:`${p.name} · ${vals(p)}`}));items.forEach(i=>i.w=ctx.measureText(i.t).width+58);
+  let x=W/2+items.reduce((a,i)=>a+i.w+8,-8)/2;
+  items.forEach(i=>{x-=i.w;ctx.globalAlpha=i.p.dim?.45:1;ctx.fillStyle=i.p.col;rr(x,top,i.w,38,19);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i.t,x+(i.w-36)/2,top+20);Cam.face(ctx,i.p,x+i.w-20,top+19,16);x-=8;ctx.globalAlpha=1});
+}
+/* a small camera window, for games that draw their own world */
+const pipW=W=>Math.min(W*.22,200);
+function pip(W,H,now){
+  const pw=pipW(W),ph=pw*9/16,px=12,py=Math.max(60,H/2-ph/2);
+  ctx.fillStyle='rgba(16,22,46,.55)';ctx.fillRect(0,0,pw+24,H);
+  ctx.save();rr(px-3,py-3,pw+6,ph+6,12);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fill();rr(px,py,pw,ph,10);ctx.clip();ctx.translate(px,py);
+  Cam.drawVideo(ctx,pw,ph);Cam.players.forEach(p=>Cam.tag(ctx,p,'',{size:12,noSash:false}));ctx.restore();
+}
+function finish(title,rows){
+  running=false;cancelAnimationFrame(raf);$('#ctrl').hidden=true;Game.stop&&Game.stop();panel('end');
+  $('#champ').textContent=title;
+  $('#board').innerHTML=rows.map(r=>`<div style="background:${r.c}"><span>${r.img?`<img src="${r.img}" alt="">`:''}${r.l}</span><span>${r.v}</span></div>`).join('');
+  say(title.replace(/[^؀-ۿ\s!]/g,''));
+}
+function ranking(score,unit){
+  const rows=Cam.players.slice().sort((a,b)=>score(b)-score(a));
+  return rows.map((p,i)=>({c:p.col,l:`${i+1}. ${p.name}`,img:p.photo?p.photo.toDataURL('image/jpeg',.8):'',v:score(p)+(unit||'')}));
+}
+function bestRow(key,val,lower){
+  let best=+(localStorage.getItem(key)||0);const nb=lower?(!best||val<best):val>best;if(nb){best=val;try{localStorage.setItem(key,val)}catch(e){}}
+  return {nb,row:{c:'rgba(255,255,255,.12)',l:'أحسن رقم إلك',v:best}};
+}
+
+/* ---------------- سباق السيارات ---------------- */
+const DIST=6000;
+const OBS=[{e:'🚧',k:'block'},{e:'🪨',k:'rock'},{e:'🛢️',k:'oil'},{e:'📦',k:'box'},{e:'⭐',k:'star'}];
+const Game={world:true,hint:'🏎️ ميلوا بجسمكم يمين وشمال لتسوقوا، ونطّوا لتقفزوا فوق العرقلات!',
+  reset(){},
+  begin(now){Cam.players.forEach(p=>{p.x=0;p.vx=0;p.steer=0;p.dist=0;p.speed=0;p.crash=0;p.jump=0;p.boost=0;p.hipBase=null;p.done=0});
+    this.t0=now;this.ph='count';this.obs=[];this.nextObs=0;this.scroll=0;this.order=[]},
+  /* lean = how tilted the shoulders are; jump = hips go up fast */
+  sense(p,now){
+    const ls=Cam.pt(p,11),rs=Cam.pt(p,12),lh=Cam.pt(p,23),rh=Cam.pt(p,24);if(!ls||!rs)return;
+    const L=ls.x<rs.x?ls:rs,R=ls.x<rs.x?rs:ls,sw=Math.max(10,Math.hypot(R.x-L.x,R.y-L.y));
+    // body leaning to the screen-left lifts the right shoulder: steer left
+    const tilt=(L.y-R.y)/sw;p.steer=p.steer*.6+Math.max(-1,Math.min(1,tilt*2.6))*.4;
+    if(lh&&rh){const hy=(lh.y+rh.y)/2;if(p.hipBase==null)p.hipBase=hy;if(hy>p.hipBase-sw*.2)p.hipBase=p.hipBase*.95+hy*.05;
+      if(this.ph==='go'&&hy<p.hipBase-sw*.45&&now-p.jump>900&&!p.done){p.jump=now;beep(700,.15,'sine',.08)}}
+  },
+  frame(now,W,H,fresh){
+    const P=Cam.players,t=now-this.t0,dt=Math.min(.05,(now-(this.last||now))/1000);this.last=now;
+    if(fresh)P.forEach(p=>{if(Cam.visible(p,now,400))this.sense(p,now)});
+    const X0=pipW(W)+24,n=P.length,lw=(W-X0)/n,carY=H*.78,carH=Math.min(lw*.42,H*.2),carW=carH*.55,roadW=Math.min(lw*.86,lw);
+    // grass
+    ctx.fillStyle='#4caf50';ctx.fillRect(0,0,W,H);
+    // spawn the same obstacles on every road, so the race is fair
+    if(this.ph==='go'){const lead=Math.max(...P.map(p=>p.dist));
+      if(lead>this.nextObs-900){const d=this.nextObs+300+Math.random()*250;const o=OBS[Math.random()<.18?4:Math.floor(Math.random()*4)];this.obs.push({d,x:(Math.random()*1.6-.8),o});this.nextObs=d;}}
+    P.forEach((p,i)=>{
+      const cx=X0+lw*i+lw/2,half=roadW/2;
+      // physics
+      if(this.ph==='go'&&!p.done){
+        const crashing=now-p.crash<1100,top=p.boost>now?520:380;
+        const target=crashing?60:top;p.speed+=(target-p.speed)*Math.min(1,dt*(crashing?6:.8));
+        p.vx=p.steer*1.8;p.x=Math.max(-1,Math.min(1,p.x+p.vx*dt));
+        p.dist+=p.speed*dt*.4;
+        const air=now-p.jump<800;
+        this.obs.forEach(o=>{const rel=o.d-p.dist;if(rel<-20||rel>20||o.hit&&o.hit[p.id])return;
+          if(Math.abs(o.x-p.x)<.32){o.hit=o.hit||{};o.hit[p.id]=1;
+            if(o.o.k==='star'){p.boost=now+2500;beep(1200,.12,'square',.05)}
+            else if(!air){p.crash=now;beep(110,.4,'sawtooth',.12)}}});
+        if(p.dist>=DIST){p.done=now;this.order.push(p);if(this.order.length===1){say(`فاز ${p.name}`);beep(784,.15);setTimeout(()=>beep(1046,.3),150)}}
+      }
+      // road
+      ctx.fillStyle='#55585e';ctx.fillRect(cx-half,0,roadW,H);
+      ctx.fillStyle='#fff';ctx.fillRect(cx-half,0,5,H);ctx.fillRect(cx+half-5,0,5,H);
+      const off=(p.dist*1.6)%60;ctx.fillStyle='#ffd23f';for(let y=-60+off;y<H;y+=60)ctx.fillRect(cx-3,y,6,32);
+      // finish line
+      const fy=carY-(DIST-p.dist)*1.6;if(fy>-40&&fy<H){for(let k=0;k<12;k++)for(let r=0;r<2;r++){ctx.fillStyle=(k+r)%2?'#111':'#fff';ctx.fillRect(cx-half+k*roadW/12,fy+r*12,roadW/12,12)}}
+      // obstacles on this road
+      this.obs.forEach(o=>{const y=carY-(o.d-p.dist)*1.6;if(y<-40||y>H+40)return;if(o.hit&&o.hit[p.id]&&o.o.k==='star')return;
+        ctx.font=`${carH*.45}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.o.e,cx+o.x*(half-carW*.6),y)});
+      // car
+      const air=Math.max(0,1-Math.abs((now-p.jump)/400-1)),sc=1+air*.35,spin=now-p.crash<700?(now-p.crash)/700*Math.PI*2:0;
+      car(cx+p.x*(half-carW*.6),carY,carW*sc,carH*sc,p,spin,p.boost>now,now);
+      if(p.done){txt(this.order.indexOf(p)===0?'🏆 الأول!':'وصل ✓',cx,H*.4,Math.min(40,lw*.12),'#fff')}
+      if(!Cam.visible(p,now,800)&&this.ph==='go')txt('وينك؟ 👀',cx,carY-carH,20,'#ff5a4e');
+    });
+    this.obs=this.obs.filter(o=>o.d>Math.min(...P.map(p=>p.dist))-200);
+    hud(p=>Math.floor(Math.min(100,p.dist/DIST*100))+'%',W,14);
+    pip(W,H,now);
+    if(this.ph==='count'){const k=3-Math.floor(t/800);if(k!==this.lastK){this.lastK=k;k>0?beep(400+k*60,.15):beep(990,.3)}txt(k>0?String(k):'انطلق! 🏁',W/2,H*.42,Math.min(160,H*.3),'#ffd23f');if(t>3200){this.ph='go';this.goT=now}}
+    if(this.ph==='go'){txt(((now-this.goT)/1000).toFixed(1),W-50,H-30,24,'#fff');
+      if(this.order.length===P.length||(this.order.length&&now-this.order[0].done>8000)){this.ph='end';this.t0=now}}
+    if(this.ph==='end'&&t>1500)this.end();
+  },
+  end(){const P=Cam.players;
+    if(P.length===1){const p=P[0];if(!p.done){finish('خلصت!',[{c:p.col,l:p.name,v:Math.floor(p.dist/DIST*100)+'%'}]);return}
+      const secs=+((p.done-this.goT)/1000).toFixed(1),b=bestRow('raceBest',secs,true);finish(b.nb?'رقم قياسي جديد! 🏎️':`وصلت بـ ${secs} ثانية!`,[{c:p.col,l:p.name,v:secs+' ث'},b.row])}
+    else{const rows=P.slice().sort((a,b)=>(b.done?1e9-b.done:b.dist)-(a.done?1e9-a.done:a.dist));
+      finish(rows[0].done?`فاز ${rows[0].name}! 🏆`:'خلص السباق',rows.map((p,i)=>({c:p.col,l:`${i+1}. ${p.name}`,img:p.photo?p.photo.toDataURL('image/jpeg',.8):'',v:p.done?((p.done-this.goT)/1000).toFixed(1)+' ث':Math.floor(p.dist/DIST*100)+'%'})))}}
+};
+function car(x,y,w,h,p,spin,boost,now){
+  ctx.save();ctx.translate(x,y);ctx.rotate(spin);
+  if(boost){ctx.fillStyle='rgba(255,170,0,.8)';ctx.beginPath();ctx.moveTo(-w*.25,h*.5);ctx.lineTo(0,h*.5+20+Math.random()*16);ctx.lineTo(w*.25,h*.5);ctx.fill()}
+  ctx.fillStyle='rgba(0,0,0,.3)';rr(-w/2+4,-h/2+6,w,h,w*.3);ctx.fill();
+  ctx.fillStyle='#1b1b1b';[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{rr(a*w*.5-w*.14,b*h*.28-h*.1,w*.28,h*.2,4);ctx.fill()});
+  ctx.fillStyle=p.col;rr(-w/2,-h/2,w,h,w*.32);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.75)';rr(-w*.34,-h*.3,w*.68,h*.18,6);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.35)';rr(-w*.34,h*.18,w*.68,h*.14,6);ctx.fill();
+  ctx.restore();
+  Cam.face(ctx,p,x,y+h*.02,w*.3);// the driver is the player
+}
+
+
+function loop(now){
+  if(!running)return;raf=requestAnimationFrame(loop);
+  const W=cv.clientWidth,H=cv.clientHeight;ctx.clearRect(0,0,W,H);
+  const world=phase==='play'&&Game.world;
+  if(world){Cam.W=W;Cam.H=H}else Cam.drawVideo(ctx,W,H);
+  const fresh=Cam.detect(now,Game.gap||33);
+  if(phase==='calib'){if(Cam.calibrate(ctx,now,W,H,Game.hint)){phase='roster';setTimeout(()=>{Cam.snapAll();showRoster()},400)}return}
+  if(phase==='roster'){Cam.players.forEach(p=>Cam.tag(ctx,p,null,{size:20}));return}
+  Game.frame(now,W,H,fresh);
+}
+async function go(){
+  err('');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err('هالمتصفح ما بيدعم الكاميرا. جرّب كروم أو سفاري.');return}
+  try{ac().resume()}catch(e){}
+  panel('load');$('#loadT').textContent='عم نفتح الكاميرا…';$('#loadS').textContent='اسمح للموقع يستعمل الكاميرا لما يسألك.';
+  try{await Cam.open(vid)}catch(e){panel('start');err('ما قدرنا نفتح الكاميرا. اسمح للموقع يستعملها (من إعدادات المتصفح) وجرّب كمان مرة.');return}
+  $('#loadT').textContent='عم نجهّز «العين الذكية»…';$('#loadS').textContent='أول مرة بياخد كم ثانية حسب سرعة النت.';
+  try{await Cam.load({masks:!!Game.masks})}catch(e){panel('start');err('ما زبط تحميل «العين الذكية». تأكد إنك متصل بالإنترنت وجرّب كمان مرة.');return}
+  begin();
+}
+/* "who is playing": photos taken from the camera, names typed by the players */
+function showRoster(){
+  const box=$('#who');box.innerHTML='';
+  Cam.players.forEach(p=>{const d=document.createElement('div');d.className='pc';d.style.setProperty('--c',p.col);
+    const c=document.createElement('canvas');c.width=c.height=128;if(p.photo)c.getContext('2d').drawImage(p.photo,0,0);else{const x=c.getContext('2d');x.fillStyle=p.col;x.fillRect(0,0,128,128)}
+    const i=document.createElement('input');i.value=p.name;i.maxLength=12;i.setAttribute('aria-label','اسم اللاعب '+(p.id+1));i.addEventListener('input',()=>{p.name=i.value.trim()||p.cname});i.addEventListener('focus',()=>i.select());
+    d.append(c,i);box.appendChild(d)});
+  $('#roster').hidden=false;
+}
+$('#reshootB').addEventListener('click',()=>{const n=Cam.snapAll();showRoster();if(!n)beep(200,.2)});
+$('#playB').addEventListener('click',()=>{Cam.players.forEach(p=>{if(!p.name)p.name=p.cname});Cam.saveNames();$('#roster').hidden=true;phase='play';beep(880,.15);Game.begin(performance.now(),cv.clientWidth,cv.clientHeight)});
+function begin(){$('#roster').hidden=true;panel(null);$('#ctrl').hidden=false;fit();Cam.players=[];phase='calib';running=true;Game.reset&&Game.reset();raf=requestAnimationFrame(loop)}
+$('#goB').addEventListener('click',go);
+$('#againB').addEventListener('click',begin);
+$('#menuB').addEventListener('click',()=>{Cam.stop();Cam.det&&0;panel('start')});
+$('#quitB').addEventListener('click',()=>{if(Cam.players.length&&phase==='play')Game.end();else{running=false;cancelAnimationFrame(raf);$('#ctrl').hidden=true;Game.stop&&Game.stop();panel('start')}});
+$('#flipB').addEventListener('click',()=>Cam.flip());
+addEventListener('pagehide',()=>Cam.stop());
+}
+</script>
+</body>
+</html>

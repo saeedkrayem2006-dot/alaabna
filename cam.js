@@ -87,7 +87,8 @@ Cam.detect=function(now,gap){
 /* lock the players: colours go left to right as they stand on screen */
 Cam.lock=function(now){
   const list=this.people.slice(0,this.MAXP).map(q=>({...q,sxp:this.toScreen(q.cx,q.cy).x})).sort((a,b)=>a.sxp-b.sxp);
-  this.players=list.map((q,i)=>({id:i,col:COLS[i].c,name:COLS[i].n,lm:q.lm,cx:q.cx,cy:q.cy,vx:0,vy:0,shW:q.shW,sig:q.sig,mask:q.mask,seen:now,t:now}));
+  let saved=[];try{saved=JSON.parse(localStorage.getItem('camNames')||'[]')}catch(e){}
+  this.players=list.map((q,i)=>({id:i,col:COLS[i].c,cname:COLS[i].n,name:saved[i]||COLS[i].n,photo:null,lm:q.lm,cx:q.cx,cy:q.cy,vx:0,vy:0,shW:q.shW,sig:q.sig,mask:q.mask,seen:now,t:now}));
   return this.players;
 };
 /* follow every player into the new frame */
@@ -123,6 +124,26 @@ Cam.maskAt=function(p,sx,sy){
   return p.mask[Math.floor(n.y*MH)*MW+Math.floor(n.x*MW)];
 };
 
+/* ---- a head-and-shoulders photo of a player, cut from the camera picture ---- */
+Cam.snap=function(p){
+  const v=this.vid,lm=p.lm;if(!lm||!v.videoWidth)return false;
+  const n=lm[0],a=lm[11],b=lm[12];if(!vis(n))return false;
+  const sw=vis(a)&&vis(b)?Math.hypot(a.x-b.x,a.y-b.y)*v.videoWidth:v.videoWidth*.12;
+  const size=Math.max(40,sw*1.25),cx=n.x*v.videoWidth,cy=n.y*v.videoHeight-size*.12;
+  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  if(this.facing==='user'){x.translate(128,0);x.scale(-1,1)}
+  try{x.drawImage(v,cx-size/2,cy-size/2,size,size,0,0,128,128)}catch(e){return false}
+  p.photo=c;return true;
+};
+Cam.snapAll=function(now){let n=0;this.players.forEach(p=>{if(this.visible(p,now||performance.now(),600)&&this.snap(p))n++});return n};
+Cam.saveNames=function(){try{localStorage.setItem('camNames',JSON.stringify(this.players.map(p=>p.name)))}catch(e){}};
+/* draw a player's photo as a circle (or their colour with their number) */
+Cam.face=function(ctx,p,x,y,r){
+  ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=p.col;ctx.fill();ctx.clip();
+  if(p.photo)ctx.drawImage(p.photo,x-r,y-r,r*2,r*2);else{ctx.fillStyle='#fff';ctx.font=`400 ${r*1.2}px Lalezar,Cairo`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(p.id+1),x,y+2)}
+  ctx.restore();ctx.save();ctx.strokeStyle=p.col;ctx.lineWidth=Math.max(3,r*.18);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();ctx.restore();
+};
+
 /* ---- tags: a coloured badge over each head and a coloured sash across the shoulders ---- */
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 Cam.rr=rr;
@@ -132,11 +153,13 @@ Cam.tag=function(ctx,p,label,opt){
   if(a&&b&&!opt.noSash){ctx.save();ctx.strokeStyle=col;ctx.globalAlpha=.85;ctx.lineWidth=Math.max(6,Math.hypot(a.x-b.x,a.y-b.y)*.16);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore()}
   const n=p.lm[0];let top=1;p.lm.forEach(l=>{if(vis(l)&&l.y<top)top=l.y});
   const h=this.toScreen(n.x,Math.max(0,top));const size=opt.size||24,y=Math.max(size+6,h.y-size*1.6);
-  const txt=label==null?String((p.id||0)+1):String(label);
-  ctx.save();ctx.font=`400 ${size}px Lalezar,Cairo`;const tw=Math.max(size*1.7,ctx.measureText(txt).width+size);
+  const txt=label==null?(p.name||String((p.id||0)+1)):String(label);
+  const ph=p.photo||p.name?size*.72:0;// room for the photo circle
+  ctx.save();ctx.font=`400 ${size}px Lalezar,Cairo`;const tw=Math.max(size*1.7,ctx.measureText(txt).width+size+ph*2);
   ctx.fillStyle=col;rr(ctx,h.x-tw/2,y-size*.8,tw,size*1.6,size*.8);ctx.fill();
   ctx.beginPath();ctx.moveTo(h.x-7,y+size*.78);ctx.lineTo(h.x+7,y+size*.78);ctx.lineTo(h.x,y+size*.78+9);ctx.fill();
-  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,h.x,y+2);ctx.restore();
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,h.x-ph*.9,y+2);ctx.restore();
+  if(ph)this.face(ctx,p,h.x+tw/2-size*.8,y,size*.68);
 };
 Cam.text=function(ctx,t,x,y,size,col){ctx.save();ctx.font=`400 ${size}px Lalezar,Cairo`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=size/7;ctx.strokeStyle='rgba(16,22,46,.9)';ctx.strokeText(t,x,y);ctx.fillStyle=col||'#fff';ctx.fillText(t,x,y);ctx.restore()};
 
