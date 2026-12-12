@@ -31,6 +31,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-
 .word{position:relative;font:400 clamp(56px,17vw,104px)/.95 Lalezar,Cairo;margin:-6px 0 0;color:#2b1340;text-shadow:0 5px 0 #ff6f61}
 .tag{position:relative;margin:6px 0 0;font:700 17px Cairo}
 .wrap{max-width:1100px;margin:0 auto;padding:22px max(4vw,14px) 40px}
+.cats{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 2px;margin:6px -2px 0;background:var(--bg);scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--card);color:var(--ink);font:700 15px Cairo,sans-serif;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.cats button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#2b1340}
+.cat[hidden],.note[hidden]{display:none}
 .shelf{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 12px}
 .shelf h2{font:400 clamp(28px,8vw,36px)/1.1 Lalezar,Cairo;margin:0}
 .shelf p{margin:0;color:var(--mute);font-size:15px}
@@ -107,19 +112,35 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-
 </header>
 
 <main class="wrap">
-  <div class="shelf"><h2>على تلفون واحد</h2><p>حطّوا التلفون بالنص وابدأوا</p></div>
-  <div class="grid" id="one"></div>
+  <nav class="cats" id="cats" aria-label="فئات الألعاب">
+    <button data-c="all" aria-pressed="true">الكل</button>
+    <button data-c="solo">🙋 ألعاب شخصية</button>
+    <button data-c="one">👨‍👩‍👧 ألعاب مجموعة</button>
+    <button data-c="multi">🌐 ألعاب أونلاين</button>
+    <button data-c="move">📷 ألعاب بالكاميرا</button>
+  </nav>
 
-  <div class="shelf"><h2>كل واحد على تلفونه</h2><p>واحد بيعمل غرفة، والباقيين بيدخلوا بالكود</p></div>
-  <div class="grid" id="multi"></div>
-
-  <div class="shelf"><h2>ألعاب حركة بالكاميرا</h2><p>حطّوا التلفون قدّامكم وتحرّكوا بجسمكم</p></div>
-  <div class="grid" id="move"></div>
-
-  <div class="shelf"><h2>إلك لحالك</h2><p>ألعاب لشخص واحد، وأحسن نتيجة إلك بتنحفظ</p></div>
+  <section class="cat" data-c="solo">
+  <div class="shelf"><h2>🙋 ألعاب شخصية</h2><p>إلك لحالك، وأحسن نتيجة إلك بتنحفظ</p></div>
   <div class="grid" id="solo"></div>
+  </section>
 
-  <p class="note"><b>للألعاب اللي كل واحد على تلفونه:</b> كل واحد بيفتح الموقع على تلفونه، واحد بيكبس «أنشئ غرفة» وبيعطي الكود للباقيين. لازم الكل يكون متصل بالإنترنت.</p>
+  <section class="cat" data-c="one">
+  <div class="shelf"><h2>👨‍👩‍👧 ألعاب مجموعة</h2><p>على تلفون واحد: حطّوا التلفون بالنص وابدأوا</p></div>
+  <div class="grid" id="one"></div>
+  </section>
+
+  <section class="cat" data-c="multi">
+  <div class="shelf"><h2>🌐 ألعاب أونلاين</h2><p>كل واحد على تلفونه: واحد بيعمل غرفة، والباقيين بيدخلوا بالكود</p></div>
+  <div class="grid" id="multi"></div>
+  </section>
+
+  <section class="cat" data-c="move">
+  <div class="shelf"><h2>📷 ألعاب بالكاميرا</h2><p>حطّوا التلفون قدّامكم وتحرّكوا بجسمكم</p></div>
+  <div class="grid" id="move"></div>
+  </section>
+
+  <p class="note" data-c="multi"><b>للألعاب اللي كل واحد على تلفونه:</b> كل واحد بيفتح الموقع على تلفونه، واحد بيكبس «أنشئ غرفة» وبيعطي الكود للباقيين. لازم الكل يكون متصل بالإنترنت.</p>
 </main>
 
 <script>
@@ -173,7 +194,15 @@ const card=([k,t,d,p,c])=>`<a class="g" href="${file[k]||k}.html" style="--c:${c
 document.getElementById('one').innerHTML=ONE.map(card).join('');
 document.getElementById('multi').innerHTML=MULTI.map(card).join('');
 document.getElementById('solo').innerHTML=[['guess','احزر الصورة','صور حقيقية لحيوانات ومعالم وأكلات، احزر شو هي واعرف معلومة عنها','لشخص واحد','#0f3b3a'],['memory','ذاكرة الحيوانات','اقلب الكروت ولاقي الأزواج بصور حيوانات حقيقية ومعلومات','لشخص واحد','#2e4a9e'],['jump','نط نط','اكبس لتنط فوق العرقلات واجمع الذهب، وكل ما تكمّل بتسرع','لشخص واحد','#ff9a5a'],['snake','الحيّة','اسحب لتلفّ الحيّة، كُل الفواكه وكبّر وما تخبط','لشخص واحد','#2f8f4e'],['stars','اصطاد النجوم','بالكاميرا: المس النجوم بإيديك وإجريك قبل ما تختفي','لشخص واحد · كاميرا','#3a3a8a']].map(card).join('');
-document.getElementById('move').innerHTML=[['dodge','اهرب من الـX','كلكم قدّام الكاميرا: زيحوا من مربعات X قبل ما يخلص العد، وفقّعوا البالونات','١ لـ٤','#ff3d7f'],['six7','٦٧','إيد ٦ وإيد ٧: نزّل وطلّع بسرعة، وأول واحد بيوصل ٦٧ بيربح','١ لـ٤','#ff7a1a'],['statue','تمثال!','ارقصوا مع الموسيقى، ولما توقف جمّدوا! اللي بيتحرك بيخسر','١ لـ٤','#3a8fc9'],['fruit','قطّع الفواكه','قطّعوا الفواكه بإيديكم بالهوا، وانتبهوا من القنابل','١ لـ٤','#2f9e44'],['wall','الحيط','حيط جاي عليكم فيه فتحة بشكل جسم، اعملوا نفس الشكل!','١ لـ٤','#b5482f'],['fly','الفراشة','رفرفوا بإيديكم ونطّوا عشان فراشتكم توصل الزهرة أول','١ لـ٤','#b06bff'],['race','سباق السيارات','ميلوا بجسمكم لتسوقوا ونطّوا فوق العرقلات','١ لـ٤','#55585e']].map(card).join('');
+
+(()=>{const bs=[...document.querySelectorAll('#cats button')];
+ function pick(c,save){bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));
+  document.querySelectorAll('section.cat').forEach(x=>x.hidden=c!=='all'&&x.dataset.c!==c);
+  const n=document.querySelector('.note[data-c]');if(n)n.hidden=c!=='all'&&c!=='multi';
+  if(save){try{localStorage.setItem('homeCat',c)}catch(e){}history.replaceState(null,'',c==='all'?location.pathname:'#'+c)}}
+ bs.forEach(b=>b.addEventListener('click',()=>{pick(b.dataset.c,true);document.getElementById('cats').scrollIntoView({behavior:'smooth',block:'start'})}));
+ let c=location.hash.slice(1);if(!bs.some(b=>b.dataset.c===c)){try{c=localStorage.getItem('homeCat')||'all'}catch(e){c='all'}}if(!bs.some(b=>b.dataset.c===c))c='all';pick(c,false)})();
+document.getElementById('move').innerHTML=[['dodge','اهرب من الـX','كلكم قدّام الكاميرا: زيحوا من مربعات X قبل ما يخلص العد، وفقّعوا البالونات','١ لـ٤','#ff3d7f'],['six7','٦٧','إيد ٦ وإيد ٧: نزّل وطلّع بسرعة، وأول واحد بيوصل ٦٧ بيربح','١ لـ٤','#ff7a1a'],['statue','تمثال!','ارقصوا مع الموسيقى، ولما توقف جمّدوا! اللي بيتحرك بيخسر','١ لـ٤','#3a8fc9'],['fruit','قطّع الفواكه','قطّعوا الفواكه بإيديكم بالهوا، وانتبهوا من القنابل','١ لـ٤','#2f9e44'],['wall','الحيط','حيط جاي عليكم فيه فتحة بشكل جسم، اعملوا نفس الشكل!','١ لـ٤','#b5482f'],['fly','الفراشة','رفرفوا بإيديكم ونطّوا عشان فراشتكم توصل الزهرة أول','١ لـ٤','#b06bff'],['race','سباق السيارات','ميلوا بجسمكم لتسوقوا ونطّوا فوق العرقلات','١ لـ٤','#55585e'],['stars','اصطاد النجوم','المس النجوم بإيديك وإجريك قبل ما تختفي','لشخص واحد','#3a3a8a']].map(card).join('');
 
 }
 </script>
