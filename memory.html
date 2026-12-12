@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ذاكرة الحيوانات — ألعابنا</title>
+<meta name="description" content="لعبة ذاكرة لشخص واحد بصور حقيقية لحيوانات: اقلب الكروت ولاقي كل زوجين، وكل ما تلاقي حيوان بتعرف معلومة عنه.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="ألعابنا">
+<meta name="theme-color" content="#1d2b5c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm, clever, a little proud when a pair clicks.
+IDEA: a safari card table; flip two cards, find the twins, learn who they are.
+PICTURE: a grid of navy cards with a paw on the back; real animal photos on the front; a fact card pops up on every match.
+COLOUR and TYPE: navy #1d2b5c to #111a3a, card backs #2e4a9e with gold paw, gold #ffcf3a, mint #4be3a0; Lalezar headings, Cairo text.
+LAYOUT: centred column up to 560px; 4 columns of square cards.
+*/
+:root{color-scheme:dark;--bg1:#1d2b5c;--bg2:#111a3a;--ink:#f3f6ff;--gold:#ffcf3a;--ok:#4be3a0;--back:#2e4a9e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:16px/1.6 Cairo,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+.wrap{width:min(560px,100%);margin:0 auto;padding:16px 14px 40px;display:grid;gap:14px}
+.top a{color:var(--ink);text-decoration:none;font-weight:700;opacity:.85}
+h1{font:400 clamp(42px,12vw,64px)/1.05 Lalezar,Cairo,sans-serif;margin:8px 0 0;text-align:center}
+.lead{text-align:center;margin:0;opacity:.88}
+.lv{display:grid;gap:10px}
+.lvb{display:flex;justify-content:space-between;align-items:center;border:2px solid rgba(255,255,255,.14);border-radius:18px;padding:14px 18px;background:rgba(255,255,255,.07);color:var(--ink);font:400 26px Lalezar,Cairo;cursor:pointer}
+.lvb small{font:700 13px Cairo;color:var(--gold)}
+.hud{display:flex;justify-content:space-between;gap:8px;font-weight:900}
+.pill{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;perspective:900px}
+.c{aspect-ratio:1;position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .35s}
+.c.up{transform:rotateY(180deg)}
+.c>div{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.c .b{background:var(--back);display:grid;place-items:center;font-size:30px;border:3px solid rgba(255,255,255,.14);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.c .f{transform:rotateY(180deg);background:#0a1230;border:3px solid #fff;display:grid;place-items:center;font-size:38px}
+.c .f img{width:100%;height:100%;object-fit:cover}
+.c.done .f{border-color:var(--ok)}
+.c.done{animation:pop .4s}
+@keyframes pop{50%{transform:rotateY(180deg) scale(1.08)}}
+.fact{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));background:#f3f6ff;color:#14204a;border-radius:20px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:up .3s;z-index:5}
+@keyframes up{from{transform:translate(-50%,20px);opacity:0}}
+.fact img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}
+.fact b{font:400 22px Lalezar,Cairo;display:block}
+.fact p{margin:0;font-size:14px;line-height:1.6}
+.big{min-height:60px;width:100%;border:0;border-radius:18px;background:var(--gold);color:#2a1a00;font:400 30px Lalezar,Cairo;box-shadow:0 6px 0 #b98a00;cursor:pointer}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #b98a00}
+.ghost{min-height:48px;width:100%;border-radius:16px;border:2px solid rgba(255,255,255,.3);background:none;color:var(--ink);font:700 17px Cairo;cursor:pointer}
+.score{font:400 60px/1 Lalezar,Cairo;text-align:center;color:var(--gold)}
+.list{display:grid;gap:8px}
+.list div{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.07);border-radius:14px;padding:8px}
+.list img{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none}
+.list p{margin:0;font-size:13.5px;line-height:1.55}
+.list b{font-size:15px}
+.credit{font-size:12px;opacity:.6;text-align:center}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">→ ألعابنا</a></div>
+  <section id="home">
+    <h1>ذاكرة الحيوانات 🧠</h1>
+    <p class="lead">اقلب كرتين، وإذا طلعوا نفس الحيوان بيضلّوا مفتوحين. كل ما تلاقي زوج بتعرف معلومة عن الحيوان. خلّصهن بأقل عدد حركات!</p>
+    <div style="height:12px"></div>
+    <div class="lv" id="lv"></div>
+    <p class="credit">صور حقيقية ومعلومات من ويكيبيديا، وبدها إنترنت.</p>
+  </section>
+  <section id="game" hidden>
+    <div class="hud"><span class="pill" id="mv">٠ حركة</span><span class="pill" id="pr">٠ / ٦</span><span class="pill" id="tm">٠:٠٠</span></div>
+    <div class="grid" id="grid"></div>
+    <button class="ghost" id="quit">رجوع</button>
+  </section>
+  <section id="end" hidden>
+    <h1 id="et">برافو! 🎉</h1>
+    <div class="score" id="es"></div>
+    <p class="lead" id="eb"></p>
+    <div style="height:8px"></div>
+    <button class="big" id="again">كمان مرة</button>
+    <button class="ghost" id="home2">مستوى ثاني</button>
+    <h2 style="font:400 26px Lalezar,Cairo;margin:10px 0 0">الحيوانات اللي لاقيتها</h2>
+    <div class="list" id="list"></div>
+  </section>
+</div>
+<div class="fact" id="fact" hidden><img id="fi" alt=""><div><b id="fn"></b><p id="ft"></p></div></div>
+<script>
+const A=[['أسد','أسد','🦁'],['نمر','نمر','🐯'],['فيل','فيل','🐘'],['زرافة','زرافة','🦒'],['حمار وحشي','حمار وحشي','🦓'],['دب قطبي','دب قطبي','🐻‍❄️'],['باندا','باندا عملاقة','🐼'],['كنغر','كنغر','🦘'],['فرس النهر','فرس النهر','🦛'],['تمساح','تمساح','🐊'],['بطريق','بطريق','🐧'],['دلفين','دلفين','🐬'],['نسر ذهبي','عقاب ذهبي','🦅'],['بومة','بومة','🦉'],['ببغاء','ببغاء','🦜'],['فلامنغو','نحام','🦩'],['أخطبوط','أخطبوط','🐙'],['كوالا','كوالا','🐨'],['غوريلا','غوريلا','🦍'],['جمل','جمل عربي','🐪'],['ثعلب','ثعلب أحمر','🦊'],['ذئب','ذئب رمادي','🐺'],['فهد','فهد صياد','🐆'],['طاووس','طاووس','🦚'],['نعامة','نعامة','🪶'],['قنديل البحر','قنديل البحر','🪼'],['وحيد القرن','وحيد القرن','🦏'],['شمبانزي','شمبانزي','🐒']];
+const LV=[['سهل',6],['متوسط',8],['صعب',10]];
+const $=s=>document.querySelector(s),AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),cache={};
+let lv,pairs,cards,open,moves,found,t0,tick,lock,ac,factT;
+function beep(f,d=.1,type='sine',v=.06){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const gb=k=>{try{return JSON.parse(localStorage.getItem('memBest_'+k))}catch(e){return null}},sb=(k,v)=>{try{localStorage.setItem('memBest_'+k,JSON.stringify(v))}catch(e){}};
+const fmt=s=>AR(Math.floor(s/60))+':'+AR(String(Math.floor(s%60)).padStart(2,'0'));
+function show(id){['home','game','end'].forEach(s=>$('#'+s).hidden=s!==id);scrollTo(0,0)}
+function drawLv(){$('#lv').innerHTML=LV.map(([n,p],i)=>{const b=gb(i);return `<button class="lvb" data-i="${i}"><span>${n} · ${AR(p)} أزواج</span><small>${b?'أحسن: '+AR(b.m)+' حركة · '+fmt(b.s):''}</small></button>`}).join('')}
+$('#lv').addEventListener('click',e=>{const b=e.target.closest('.lvb');if(b)start(+b.dataset.i)});
+function info(it){const t=it[1];if(cache[t])return cache[t];
+  return cache[t]=fetch('https://ar.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t)).then(r=>r.ok?r.json():null).then(j=>j&&{img:j.thumbnail&&j.thumbnail.source||'',text:j.extract||''}).catch(()=>null)}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const first=t=>{const s=t.split(/(?<=[.!؟])\s+/);let o=s[0]||'';if(o.length<60&&s[1])o+=' '+s[1];return o.length>220?o.slice(0,217)+'…':o};
+async function start(i){lv=i;pairs=shuffle(A.slice()).slice(0,LV[i][1]);
+  const d=await Promise.all(pairs.map(info));
+  cards=shuffle(pairs.flatMap((p,k)=>[k,k])).map(k=>({k,el:null}));open=[];moves=0;found=0;lock=false;
+  $('#grid').style.gridTemplateColumns=`repeat(${LV[i][1]>8?5:4},1fr)`;
+  $('#grid').innerHTML=cards.map((c,n)=>{const x=d[c.k];return `<div class="c" data-n="${n}"><div class="b">🐾</div><div class="f">${x&&x.img?`<img src="${x.img}" alt="${pairs[c.k][0]}" draggable="false">`:pairs[c.k][2]}</div></div>`}).join('');
+  cards.forEach((c,n)=>c.el=$(`.c[data-n="${n}"]`));upd();show('game');clearInterval(tick);t0=0;$('#tm').textContent=fmt(0)}
+function upd(){$('#mv').textContent=AR(moves)+' حركة';$('#pr').textContent=AR(found)+' / '+AR(pairs.length)}
+$('#grid').addEventListener('click',e=>{const el=e.target.closest('.c');if(!el||lock)return;const c=cards[+el.dataset.n];if(c.el.classList.contains('up'))return;
+  if(!t0){t0=Date.now();tick=setInterval(()=>$('#tm').textContent=fmt((Date.now()-t0)/1000),500)}
+  c.el.classList.add('up');open.push(c);beep(520,.05);
+  if(open.length===2){moves++;upd();const [a,b]=open;open=[];
+    if(a.k===b.k){found++;upd();setTimeout(()=>{a.el.classList.add('done');b.el.classList.add('done');beep(784,.1);setTimeout(()=>beep(1046,.15),90);fact(a.k)},300);if(found===pairs.length)setTimeout(win,1400)}
+    else{lock=true;setTimeout(()=>{a.el.classList.remove('up');b.el.classList.remove('up');lock=false},850)}}});
+async function fact(k){const x=await info(pairs[k]);$('#fn').textContent=pairs[k][2]+' '+pairs[k][0];$('#ft').textContent=x&&x.text?first(x.text):'';const fi=$('#fi');if(x&&x.img){fi.src=x.img;fi.hidden=false}else fi.hidden=true;
+  $('#fact').hidden=false;$('#fact').style.animation='none';void $('#fact').offsetWidth;$('#fact').style.animation='';clearTimeout(factT);factT=setTimeout(()=>$('#fact').hidden=true,4200)}
+$('#fact').addEventListener('click',()=>$('#fact').hidden=true);
+async function win(){clearInterval(tick);const s=(Date.now()-t0)/1000,b=gb(lv),nb=!b||moves<b.m||(moves===b.m&&s<b.s);if(nb)sb(lv,{m:moves,s});
+  $('#et').textContent=nb?'رقم قياسي جديد! 🏆':'برافو! 🎉';$('#es').textContent=AR(moves)+' حركة';$('#eb').textContent='بوقت '+fmt(s)+(b&&!nb?` · أحسن نتيجة إلك ${AR(b.m)} حركة`:'');
+  const d=await Promise.all(pairs.map(info));
+  $('#list').innerHTML=pairs.map((p,k)=>`<div>${d[k]&&d[k].img?`<img src="${d[k].img}" alt="">`:`<span style="font-size:40px">${p[2]}</span>`}<p><b>${p[2]} ${p[0]}</b><br>${d[k]&&d[k].text?first(d[k].text):''}</p></div>`).join('');
+  $('#fact').hidden=true;show('end');drawLv()}
+$('#again').addEventListener('click',()=>start(lv));
+$('#home2').addEventListener('click',()=>{drawLv();show('home')});
+$('#quit').addEventListener('click',()=>{clearInterval(tick);$('#fact').hidden=true;drawLv();show('home')});
+drawLv();
+</script>
+</body>
+</html>

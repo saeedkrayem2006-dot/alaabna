@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>احزر الصورة — ألعابنا</title>
+<meta name="description" content="لعبة لشخص واحد: صور حقيقية لحيوانات ومعالم وأكلات من كل العالم. احزر شو بالصورة، واقرأ معلومة عنها بعد كل جواب.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="ألعابنا">
+<meta name="theme-color" content="#0f3b3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: curious explorer; a museum card you flip after every guess.
+IDEA: a real photo from somewhere in the world, four guesses, then the true story behind it.
+PICTURE: a big framed photo up top, answer buttons under it, an info card that slides in after you answer.
+COLOUR and TYPE: deep teal #0f3b3a to #0a2230, gold #ffcf3a, mint for right #4be3a0, coral for wrong #ff6b6b; Lalezar headings, Cairo text.
+LAYOUT: one centred column up to 520px; photo 4:3; buttons in a 2×2 grid.
+*/
+:root{color-scheme:dark;--bg1:#0f3b3a;--bg2:#0a2230;--ink:#f4fbf8;--gold:#ffcf3a;--ok:#4be3a0;--no:#ff6b6b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:16px/1.6 Cairo,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+.wrap{width:min(520px,100%);margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top a{color:var(--ink);text-decoration:none;font-weight:700;opacity:.85}
+h1{font:400 clamp(44px,12vw,66px)/1.05 Lalezar,Cairo,sans-serif;margin:8px 0 0;text-align:center}
+.lead{text-align:center;margin:0;opacity:.88}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{border:0;border-radius:20px;padding:16px 10px;background:rgba(255,255,255,.08);color:var(--ink);font:400 26px Lalezar,Cairo;display:grid;gap:2px;justify-items:center;cursor:pointer;border:2px solid rgba(255,255,255,.12)}
+.cat span{font-size:40px;line-height:1.1}
+.cat small{font:700 13px Cairo;opacity:.75}
+.cat:active{transform:scale(.97)}
+.best{font:700 13px Cairo;color:var(--gold)}
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:900}
+.pill{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 14px}
+.bar{height:8px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:100%;transition:width .2s linear}
+.photo{position:relative;aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:#06161d;border:4px solid rgba(255,255,255,.14);display:grid;place-items:center}
+.photo img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.photo img.on{opacity:1}
+.photo .ph{position:absolute;font-size:80px;opacity:.5}
+.photo .q{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{min-height:62px;border-radius:16px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--ink);font:700 18px Cairo;cursor:pointer;padding:6px}
+.opt:active{transform:scale(.97)}
+.opt.ok{background:var(--ok);color:#06231a;border-color:var(--ok)}
+.opt.no{background:var(--no);color:#2b0606;border-color:var(--no)}
+.opt:disabled{cursor:default}
+.info{background:#f4fbf8;color:#0b2a2a;border-radius:20px;padding:16px;display:grid;gap:8px;animation:up .3s ease}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+.info b{font:400 26px Lalezar,Cairo}
+.info p{margin:0;font-size:15.5px;line-height:1.75}
+.info a{color:#0d6e66;font-weight:700;font-size:14px}
+.verdict{font:400 28px/1.3 Lalezar,Cairo;text-align:center;margin:4px 0 10px}
+.big{min-height:60px;width:100%;border:0;border-radius:18px;background:var(--gold);color:#2a1a00;font:400 30px Lalezar,Cairo;box-shadow:0 6px 0 #b98a00;cursor:pointer}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #b98a00}
+.ghost{min-height:48px;width:100%;border-radius:16px;border:2px solid rgba(255,255,255,.3);background:none;color:var(--ink);font:700 17px Cairo;cursor:pointer}
+.score{font:400 72px/1 Lalezar,Cairo;text-align:center;color:var(--gold)}
+.recap{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.recap div{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:#06161d;border:3px solid var(--c)}
+.recap img{width:100%;height:100%;object-fit:cover}
+.recap span{position:absolute;inset:auto 0 0;background:rgba(0,0,0,.6);font-size:10px;text-align:center;line-height:1.5}
+.credit{font-size:12px;opacity:.6;text-align:center}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">→ ألعابنا</a><span class="best" id="bestAll"></span></div>
+
+  <section id="home">
+    <h1>احزر الصورة 📸</h1>
+    <p class="lead">صور حقيقية من كل العالم. شو بالصورة؟ اختار الجواب قبل ما يخلص الوقت، وبعدها بتعرف معلومة حلوة عنها.</p>
+    <div style="height:14px"></div>
+    <div class="cats" id="cats"></div>
+    <p class="credit">الصور والمعلومات من ويكيبيديا، وبدها إنترنت.</p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="hud"><span class="pill" id="qn">١ / ١٠</span><span class="pill" id="pts">٠ نقطة</span></div>
+    <div class="bar"><i id="tbar"></i></div>
+    <div class="photo"><span class="ph" id="ph">⏳</span><img id="img" alt=""><span class="q" id="tleft">١٥</span></div>
+    <div class="opts" id="opts"></div>
+    <div id="after" hidden>
+      <div class="verdict" id="verdict"></div>
+      <div class="info"><b id="iname"></b><p id="itext"></p><a id="ilink" target="_blank" rel="noopener">اقرأ أكثر بويكيبيديا ←</a></div>
+      <div style="height:12px"></div>
+      <button class="big" id="next">اللي بعدها</button>
+    </div>
+  </section>
+
+  <section id="end" hidden>
+    <h1 id="etitle">خلصت!</h1>
+    <div class="score" id="escore">0</div>
+    <p class="lead" id="esub"></p>
+    <div style="height:10px"></div>
+    <div class="recap" id="recap"></div>
+    <div style="height:14px"></div>
+    <button class="big" id="again">كمان مرة</button>
+    <div style="height:8px"></div>
+    <button class="ghost" id="home2">اختار نوع ثاني</button>
+  </section>
+</div>
+<script>
+const D={
+ a:{n:'حيوانات',e:'🦁',l:[['أسد','أسد','🦁'],['نمر','نمر','🐯'],['فيل','فيل','🐘'],['زرافة','زرافة','🦒'],['حمار وحشي','حمار وحشي','🦓'],['دب قطبي','دب قطبي','🐻‍❄️'],['باندا','باندا عملاقة','🐼'],['كنغر','كنغر','🦘'],['فرس النهر','فرس النهر','🦛'],['تمساح','تمساح','🐊'],['بطريق','بطريق','🐧'],['دلفين','دلفين','🐬'],['حوت أزرق','حوت أزرق','🐋'],['نسر ذهبي','عقاب ذهبي','🦅'],['بومة','بومة','🦉'],['ببغاء','ببغاء','🦜'],['فلامنغو','نحام','🦩'],['قرش أبيض','قرش أبيض كبير','🦈'],['أخطبوط','أخطبوط','🐙'],['كوالا','كوالا','🐨'],['غوريلا','غوريلا','🦍'],['شمبانزي','شمبانزي','🐒'],['جمل','جمل عربي','🐪'],['ثعلب','ثعلب أحمر','🦊'],['ذئب','ذئب رمادي','🐺'],['فهد','فهد صياد','🐆'],['سلحفاة','سلحفاة','🐢'],['طاووس','طاووس','🦚'],['نعامة','نعامة','🪶'],['حرباية','حرباء','🦎'],['قنديل البحر','قنديل البحر','🪼'],['وحيد القرن','وحيد القرن','🦏']]},
+ l:{n:'معالم العالم',e:'🗼',l:[['برج إيفل','برج إيفل','🗼'],['أهرامات الجيزة','أهرامات الجيزة','🔺'],['سور الصين العظيم','سور الصين العظيم','🧱'],['تاج محل','تاج محل','🕌'],['تمثال الحرية','تمثال الحرية','🗽'],['برج خليفة','برج خليفة','🏙️'],['الكولوسيوم','الكولوسيوم','🏟️'],['برج بيزا المائل','برج بيزا المائل','🗼'],['البتراء','البتراء','🏜️'],['قبة الصخرة','قبة الصخرة','🕌'],['ماتشو بيتشو','ماتشو بيتشو','⛰️'],['ساعة بيغ بن','بيغ بن','🕰️'],['دار أوبرا سيدني','دار أوبرا سيدني','🎭'],['آيا صوفيا','آيا صوفيا','🕌'],['تمثال المسيح الفادي','تمثال المسيح الفادي','🗿'],['جبل إيفرست','جبل إيفرست','🏔️'],['شلالات نياغارا','شلالات نياغارا','💦'],['ستونهنج','ستونهنج','🪨'],['أنغكور وات','أنغكور وات','🛕'],['أبو الهول','أبو الهول','🦁']]},
+ f:{n:'أكلات',e:'🍕',l:[['فلافل','فلافل','🧆'],['حمص','حمص بالطحينة','🥣'],['شاورما','شاورما','🌯'],['بيتزا','بيتزا','🍕'],['سوشي','سوشي','🍣'],['منسف','منسف','🍚'],['كنافة','كنافة','🍰'],['تبولة','تبولة','🥗'],['همبرغر','همبرغر','🍔'],['معكرونة','معكرونة','🍝'],['مقلوبة','مقلوبة','🍲'],['كبة','كبة','🧆'],['بقلاوة','بقلاوة','🥮'],['كسكس','كسكس','🍛'],['تاكو','تاكو','🌮'],['فتوش','فتوش','🥗'],['ورق عنب','ورق عنب','🍃'],['بوظة','آيس كريم','🍦']]}
+};
+D.m={n:'خلّيط',e:'🎲',l:null};
+const $=s=>document.querySelector(s),AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const N=10,T=15,cache={};
+let cat,qs,qi,score,right,timer,tEnd,answered,ac;
+function beep(f,d=.12,type='sine',v=.07){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function getBest(k){try{return +localStorage.getItem('guessBest_'+k)||0}catch(e){return 0}}
+function setBest(k,v){try{localStorage.setItem('guessBest_'+k,v)}catch(e){}}
+function show(id){['home','game','end'].forEach(s=>$('#'+s).hidden=s!==id);scrollTo(0,0)}
+function drawCats(){$('#cats').innerHTML=Object.entries(D).map(([k,c])=>{const b=getBest(k);return `<button class="cat" data-k="${k}"><span>${c.e}</span>${c.n}<small>${b?'أحسن نتيجة: '+AR(b):'١٠ صور'}</small></button>`}).join('')}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(b)start(b.dataset.k)});
+async function info(item){const t=item[1];if(cache[t])return cache[t];
+  cache[t]=fetch('https://ar.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t)).then(r=>r.ok?r.json():null).then(j=>{if(!j)return null;
+    let img=j.thumbnail&&j.thumbnail.source||'';if(img)img=img.replace(/\/(\d+)px-/,'/800px-');
+    return {img,orig:j.originalimage&&j.originalimage.source,text:j.extract||'',url:j.content_urls&&j.content_urls.mobile&&j.content_urls.mobile.page}}).catch(()=>null);
+  return cache[t]}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function short(t){const s=t.split(/(?<=[.!؟])\s+/);let o='';for(const x of s){if((o+x).length>300&&o)break;o+=(o?' ':'')+x}return o||t.slice(0,300)}
+function start(k){cat=k;const pool=k==='m'?['a','l','f'].flatMap(c=>D[c].l.map(x=>[...x,c])):D[k].l.map(x=>[...x,k]);
+  qs=shuffle(pool.slice()).slice(0,N).map(it=>{const same=pool.filter(x=>x[3]===it[3]&&x[0]!==it[0]);return {it,opts:shuffle([it,...shuffle(same.slice()).slice(0,3)])}});
+  qi=0;score=0;right=0;qs.forEach(q=>info(q.it));show('game');ask()}
+async function ask(){const q=qs[qi];answered=false;$('#after').hidden=true;$('#qn').textContent=AR(qi+1)+' / '+AR(N);$('#pts').textContent=AR(score)+' نقطة';
+  const img=$('#img');img.classList.remove('on');img.removeAttribute('src');$('#ph').textContent='⏳';$('#tleft').textContent=AR(T);$('#tbar').style.width='100%';
+  $('#opts').innerHTML=q.opts.map((o,i)=>`<button class="opt" data-i="${i}" disabled>${o[0]}</button>`).join('');
+  const d=await info(q.it);if(qs[qi]!==q)return;
+  const go=()=>{if(qs[qi]!==q||answered)return;document.querySelectorAll('.opt').forEach(b=>b.disabled=false);tEnd=performance.now()+T*1000;clearInterval(timer);timer=setInterval(tick,100)};
+  if(d&&d.img){img.onload=()=>{img.classList.add('on');$('#ph').textContent='';go()};img.onerror=()=>{if(d.orig&&img.src!==d.orig){img.src=d.orig;return}$('#ph').textContent=q.it[2];go()};img.src=d.img}
+  else{$('#ph').textContent=q.it[2];go()}}
+function tick(){const left=Math.max(0,(tEnd-performance.now())/1000);$('#tbar').style.width=(left/T*100)+'%';$('#tleft').textContent=AR(Math.ceil(left));if(left<=3&&Math.ceil(left)!==tick.l){tick.l=Math.ceil(left);if(left>0)beep(440,.06)}if(left<=0)answer(-1)}
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.i)});
+async function answer(i){if(answered)return;answered=true;clearInterval(timer);const q=qs[qi],left=Math.max(0,(tEnd-performance.now())/1000),ok=i>=0&&q.opts[i]===q.it;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(q.opts[k]===q.it)b.classList.add('ok');else if(k===i)b.classList.add('no')});
+  if(ok){const p=100+Math.round(left*10);score+=p;right++;q.ok=1;$('#verdict').textContent='صح! +'+AR(p)+' 🎉';beep(784,.12);setTimeout(()=>beep(1046,.18),110)}
+  else{$('#verdict').textContent=i<0?'خلص الوقت ⏰':'لا… الجواب الصح بالأخضر';beep(180,.3,'sawtooth',.05)}
+  $('#pts').textContent=AR(score)+' نقطة';
+  const d=await info(q.it);$('#iname').textContent=q.it[2]+' '+q.it[0];$('#itext').textContent=d&&d.text?short(d.text):'ما قدرنا نجيب المعلومات هلأ. تأكد إنك متصل بالإنترنت.';
+  const l=$('#ilink');if(d&&d.url){l.href=d.url;l.hidden=false}else l.hidden=true;
+  $('#next').textContent=qi===N-1?'شوف النتيجة':'اللي بعدها';$('#after').hidden=false;$('#after').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('#next').addEventListener('click',()=>{qi++;if(qi<N)ask();else end()});
+async function end(){const b=getBest(cat),nb=score>b;if(nb)setBest(cat,score);
+  $('#etitle').textContent=nb?'رقم قياسي جديد! 🏆':right>=8?'ممتاز! 🌟':right>=5?'مش بطّال! 👍':'جرّب كمان مرة 💪';
+  $('#escore').textContent=AR(score);$('#esub').textContent=`جاوبت صح على ${AR(right)} من ${AR(N)}`+(b&&!nb?` · أحسن نتيجة إلك ${AR(b)}`:'');
+  const r=await Promise.all(qs.map(q=>info(q.it)));
+  $('#recap').innerHTML=qs.map((q,k)=>`<div style="--c:${q.ok?'var(--ok)':'var(--no)'}">${r[k]&&r[k].img?`<img src="${r[k].img}" alt="">`:`<span style="position:static;background:none;font-size:30px;display:grid;place-items:center;height:100%">${q.it[2]}</span>`}<span>${q.it[0]}</span></div>`).join('');
+  show('end');drawCats()}
+$('#again').addEventListener('click',()=>start(cat));
+$('#home2').addEventListener('click',()=>{drawCats();show('home')});
+drawCats();
+</script>
+</body>
+</html>

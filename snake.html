@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الحيّة — ألعابنا</title>
+<meta name="description" content="لعبة الحيّة لشخص واحد: اسحب بإصبعك لتلفّ الحيّة، كُل الفواكه وكبّر، وما تخبط بالحيط ولا بحالك.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="ألعابنا">
+<meta name="theme-color" content="#14361f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: classic, tense, snacky.
+IDEA: the old phone snake, grown up: a fat friendly snake in a checkered garden eating real fruit.
+PICTURE: a square checkered lawn, a lime snake with eyes, fruit emojis, a golden apple that runs out.
+COLOUR and TYPE: forest #14361f to #0b2213, lawn #6cc04a / #62b443, snake #c8ff3d / #8fd12a, gold #ffcf3a; Lalezar numbers, Cairo text.
+LAYOUT: centred square board up to 520px, score row above, arrow pad below for anyone who prefers buttons.
+*/
+:root{color-scheme:dark;--ink:#f1ffe8;--gold:#ffcf3a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:linear-gradient(180deg,#14361f,#0b2213);color:var(--ink);font:16px/1.5 Cairo,system-ui,sans-serif;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}
+[hidden]{display:none!important}
+.top{width:min(520px,100%);display:flex;justify-content:space-between;align-items:center}
+.top a{color:var(--ink);text-decoration:none;font-weight:700;opacity:.85}
+.pill{background:rgba(255,255,255,.1);border-radius:999px;padding:2px 14px;font:400 24px Lalezar,Cairo}
+.board{position:relative;width:min(520px,100%,calc(100vh - 250px));aspect-ratio:1;touch-action:none}
+canvas{width:100%;height:100%;display:block;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,34,19,.55);border-radius:18px;padding:16px}
+.card{background:#f6fff0;color:#14361f;border-radius:22px;padding:18px;display:grid;gap:8px;text-align:center;width:min(340px,100%)}
+h1{font:400 50px/1 Lalezar,Cairo;margin:0}
+.card p{margin:0;font-size:15px}
+.n{font:400 52px/1 Lalezar,Cairo;color:#2f8f4e}
+.big{min-height:56px;border:0;border-radius:16px;background:var(--gold);color:#2a1a00;font:400 28px Lalezar,Cairo;box-shadow:0 5px 0 #b98a00;cursor:pointer}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #b98a00}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);gap:6px;direction:ltr}
+.pad button{border:0;border-radius:14px;background:rgba(255,255,255,.12);color:var(--ink);font-size:24px;cursor:pointer}
+.pad button:active{background:rgba(255,255,255,.28)}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.hint{font-size:13px;opacity:.7;text-align:center}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">→ ألعابنا</a><span class="pill" id="sc">٠</span><span class="pill" id="bs">🏆 ٠</span></div>
+<div class="board" id="board"><canvas id="cv"></canvas>
+  <div class="ov" id="ov"><div class="card">
+    <h1 id="t">الحيّة 🐍</h1>
+    <div class="n" id="n" hidden></div>
+    <p id="d">اسحب بإصبعك عاللوح (أو استعمل الأسهم) لتلفّ الحيّة. كُل الفواكه لتكبر، والتفاحة الذهبية 🍏✨ بتعطيك ٥ بس بتختفي بسرعة. ما تخبط بالحيط ولا بذنبك!</p>
+    <button class="big" id="go">يلا!</button>
+  </div></div>
+</div>
+<div class="pad"><button class="u" data-d="0,-1" aria-label="فوق">▲</button><button class="l" data-d="-1,0" aria-label="شمال">◀</button><button class="d" data-d="0,1" aria-label="تحت">▼</button><button class="r" data-d="1,0" aria-label="يمين">▶</button></div>
+<script>
+const N=17,FR=['🍎','🍊','🍌','🍇','🍓','🍉','🍒','🥝','🍑','🍍'];
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),$=s=>document.querySelector(s),AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+let S,snake,dir,queue,food,gold,score,eaten,stepMs,acc,last,run=false,dead=0,best=0,ac,grow;
+try{best=+localStorage.getItem('snakeBest')||0}catch(e){}
+$('#bs').textContent='🏆 '+AR(best);
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;S=cv.width/N;}
+addEventListener('resize',()=>{fit();draw(performance.now())});
+function beep(f,d=.08,type='square',v=.04){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function free(){let p;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(snake.some(s=>s.x===p.x&&s.y===p.y)||(food&&food.x===p.x&&food.y===p.y)||(gold&&gold.x===p.x&&gold.y===p.y));return p}
+function reset(){const c=Math.floor(N/2);snake=[{x:c-2,y:c},{x:c-3,y:c},{x:c-4,y:c}];snake.forEach(s=>{s.px=s.x;s.py=s.y});dir={x:1,y:0};queue=[];food=null;gold=null;food={...free(),e:FR[0]};score=0;eaten=0;stepMs=170;acc=0;grow=0;upd()}
+function upd(){$('#sc').textContent=AR(score)}
+function turn(x,y){const l=queue.length?queue[queue.length-1]:dir;if(l.x===-x&&l.y===-y||l.x===x&&l.y===y)return;if(queue.length<3)queue.push({x,y})}
+addEventListener('keydown',e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]}[e.code];if(m){e.preventDefault();turn(...m)}});
+document.querySelector('.pad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();turn(...b.dataset.d.split(',').map(Number))}});
+let sx,sy;const bd=$('#board');
+bd.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+bd.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>22){Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy));sx=e.clientX;sy=e.clientY}});
+addEventListener('pointerup',()=>{sx=null});
+function tick(now){
+  if(queue.length)dir=queue.shift();
+  const h=snake[0],n={x:h.x+dir.x,y:h.y+dir.y};
+  snake.forEach(s=>{s.px=s.x;s.py=s.y});
+  const tail=snake[snake.length-1];
+  if(n.x<0||n.y<0||n.x>=N||n.y>=N||snake.some((s,i)=>(i<snake.length-1||grow>0)&&s.x===n.x&&s.y===n.y))return die();
+  n.px=h.x;n.py=h.y;snake.unshift(n);
+  if(grow>0)grow--;else snake.pop();
+  if(n.x===food.x&&n.y===food.y){score++;eaten++;grow+=1;beep(660+Math.min(20,eaten)*20,.07,'triangle',.06);food={...free(),e:FR[eaten%FR.length]};if(eaten%5===0)stepMs=Math.max(80,stepMs-12);if(!gold&&Math.random()<.22)gold={...free(),t:now+5500}}
+  if(gold&&n.x===gold.x&&n.y===gold.y){score+=5;grow+=2;beep(1320,.15,'triangle',.07);gold=null}
+  if(gold&&now>gold.t)gold=null;
+  upd()}
+function die(){run=false;dead=performance.now();beep(150,.4,'sawtooth',.07);const nb=score>best;if(nb){best=score;try{localStorage.setItem('snakeBest',best)}catch(e){};$('#bs').textContent='🏆 '+AR(best)}
+  setTimeout(()=>{$('#t').textContent=nb?'رقم قياسي! 🏆':'خبطت! 💥';$('#n').hidden=false;$('#n').textContent=AR(score);$('#d').textContent=`طولك صار ${AR(snake.length)} · أحسن نتيجة: ${AR(best)}`;$('#go').textContent='كمان مرة';$('#ov').hidden=false},650)}
+function rrect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function draw(now){
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){ctx.fillStyle=(x+y)%2?'#62b443':'#6cc04a';ctx.fillRect(x*S,y*S,S+1,S+1)}
+  const f=run?Math.min(1,acc/stepMs):1;
+  const P=snake.map(s=>({x:(s.px+(s.x-s.px)*f+.5)*S,y:(s.py+(s.y-s.py)*f+.5)*S}));
+  const shake=now-dead<300;if(shake){ctx.save();ctx.translate((Math.random()-.5)*10,(Math.random()-.5)*10)}
+  ctx.font=`${S*.8}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  const bob=Math.sin(now/200)*S*.05;ctx.fillText(food.e,(food.x+.5)*S,(food.y+.55)*S+bob);
+  if(gold){const left=(gold.t-now)/5500;ctx.save();ctx.globalAlpha=left<.3?(Math.sin(now/60)>0?1:.3):1;ctx.shadowColor='#ffcf3a';ctx.shadowBlur=20;ctx.fillText('🍏',(gold.x+.5)*S,(gold.y+.55)*S);ctx.restore()}
+  ctx.lineCap='round';ctx.lineJoin='round';
+  [['#5e9a1c',S*.86],['#8fd12a',S*.74],['#c8ff3d',S*.4]].forEach(([c,w],k)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));if(P.length===1)ctx.lineTo(P[0].x+.1,P[0].y);ctx.stroke()});
+  const h=P[0],a=Math.atan2(dir.y,dir.x);ctx.save();ctx.translate(h.x,h.y);ctx.rotate(a);ctx.fillStyle='#8fd12a';ctx.beginPath();ctx.ellipse(S*.08,0,S*.5,S*.44,0,0,7);ctx.fill();
+  ctx.fillStyle='#fff';[-1,1].forEach(k=>{ctx.beginPath();ctx.arc(S*.18,k*S*.2,S*.15,0,7);ctx.fill()});ctx.fillStyle='#14361f';[-1,1].forEach(k=>{ctx.beginPath();ctx.arc(S*.23,k*S*.2,S*.08,0,7);ctx.fill()});
+  if(Math.sin(now/180)>.4){ctx.strokeStyle='#ff4d6d';ctx.lineWidth=S*.07;ctx.beginPath();ctx.moveTo(S*.55,0);ctx.lineTo(S*.78,0);ctx.lineTo(S*.86,-S*.07);ctx.moveTo(S*.78,0);ctx.lineTo(S*.86,S*.07);ctx.stroke()}
+  ctx.restore();if(shake)ctx.restore()}
+function loop(now){const dt=now-(last||now);last=now;if(run){acc+=dt;while(acc>=stepMs&&run){acc-=stepMs;tick(now)}}draw(now);requestAnimationFrame(loop)}
+$('#go').addEventListener('click',()=>{reset();$('#ov').hidden=true;run=true;acc=0;last=0;beep(660,.1)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){run=false;$('#t').textContent='وقّفنا ⏸️';$('#n').hidden=true;$('#d').textContent='طلعت من اللعبة. ابدأ من جديد؟';$('#go').textContent='كمان مرة';$('#ov').hidden=false}});
+fit();reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
