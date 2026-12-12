@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>أضواء الشجرة 🎄 — ألعابنا</title>
+<meta name="description" content="لعبة كريسمس لشخص واحد: شجرة الميلاد بتضوّي كرات ورا بعض، احفظ الترتيب وأعده. كل جولة بتزيد ضوّ!">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="ألعابنا">
+<meta name="theme-color" content="#0b2b1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: twinkly, focused, a little musical box.
+IDEA: the Christmas tree plays a light-and-bell tune; you play it back.
+PICTURE: a big pine tree with four glowing baubles, a star on top, presents underneath, snow drifting.
+COLOUR and TYPE: pine night #0b2b1f to #133d2c, baubles red #ff4d5e / gold #ffcf3a / blue #4cc9f0 / purple #c77dff; Lalezar numbers, Cairo text.
+LAYOUT: centred column; level and best on top; tree fills the middle; message under it.
+*/
+:root{color-scheme:dark;--ink:#f6fff8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 30%,#1b5a40,#0b2b1f 70%);color:var(--ink);font:16px/1.5 Cairo,system-ui,sans-serif;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;overflow:hidden}
+.top{width:min(460px,100%);display:flex;justify-content:space-between;align-items:center}
+.top a{color:var(--ink);text-decoration:none;font-weight:700;opacity:.85}
+.pill{background:rgba(255,255,255,.1);border-radius:999px;padding:2px 14px;font:400 22px Lalezar,Cairo}
+h1{font:400 40px/1 Lalezar,Cairo;margin:4px 0 0}
+#msg{min-height:30px;font:700 18px Cairo;text-align:center}
+svg{width:min(460px,100%,calc(100vh - 240px));height:auto;touch-action:manipulation}
+.b{cursor:pointer;transition:filter .1s}
+.b circle.glow{opacity:0;transition:opacity .12s}
+.b.on circle.glow{opacity:1}
+.b.on circle.ball{filter:brightness(1.6)}
+.big{min-height:56px;width:min(320px,100%);border:0;border-radius:18px;background:#ffcf3a;color:#2a1a00;font:400 28px Lalezar,Cairo;box-shadow:0 5px 0 #b98a00;cursor:pointer}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #b98a00}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">→ ألعابنا</a><span class="pill" id="lv">الجولة ٠</span><span class="pill" id="bs">🏆 ٠</span></div>
+<h1>أضواء الشجرة 🎄</h1>
+<svg viewBox="0 0 400 460" id="tree" aria-label="شجرة الميلاد">
+  <defs><radialGradient id="g" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <rect x="180" y="380" width="40" height="44" fill="#7a4a24"/>
+  <polygon points="200,40 80,200 130,200 50,320 120,320 30,400 370,400 280,320 350,320 270,200 320,200" fill="#1f7a4a" stroke="#155e38" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M120 180 Q200 220 285 170 M95 290 Q200 340 310 285 M70 380 Q200 420 335 375" stroke="#ffcf3a" stroke-width="4" fill="none" stroke-dasharray="2 10" stroke-linecap="round"/>
+  <text x="200" y="52" font-size="64" text-anchor="middle" id="star">⭐</text>
+  <g class="b" data-i="0"><circle class="glow" cx="160" cy="165" r="48" fill="url(#g)"/><circle class="ball" cx="160" cy="165" r="30" fill="#ff4d5e" stroke="#fff" stroke-width="3"/><rect x="153" y="128" width="14" height="10" rx="2" fill="#ccc"/></g>
+  <g class="b" data-i="1"><circle class="glow" cx="250" cy="250" r="48" fill="url(#g)"/><circle class="ball" cx="250" cy="250" r="30" fill="#ffcf3a" stroke="#fff" stroke-width="3"/><rect x="243" y="213" width="14" height="10" rx="2" fill="#ccc"/></g>
+  <g class="b" data-i="2"><circle class="glow" cx="140" cy="330" r="48" fill="url(#g)"/><circle class="ball" cx="140" cy="330" r="30" fill="#4cc9f0" stroke="#fff" stroke-width="3"/><rect x="133" y="293" width="14" height="10" rx="2" fill="#ccc"/></g>
+  <g class="b" data-i="3"><circle class="glow" cx="275" cy="355" r="48" fill="url(#g)"/><circle class="ball" cx="275" cy="355" r="30" fill="#c77dff" stroke="#fff" stroke-width="3"/><rect x="268" y="318" width="14" height="10" rx="2" fill="#ccc"/></g>
+  <text x="60" y="440" font-size="38">🎁</text><text x="300" y="442" font-size="34">🎁</text><text x="235" y="448" font-size="26">🎀</text>
+</svg>
+<div id="msg">بتضوّي الكرات ورا بعض، احفظ الترتيب واكبس عليهن بنفس الترتيب</div>
+<button class="big" id="go">ابدأ ✨</button>
+<script>
+const $=s=>document.querySelector(s),AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const NOTE=[523,659,784,1047],B=[...document.querySelectorAll('.b')];
+let seq=[],pos=0,turn=false,ac,best=0;
+try{best=+localStorage.getItem('lightsBest')||0}catch(e){}$('#bs').textContent='🏆 '+AR(best);
+function tone(f,d=.35){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d+.4);o.connect(g);o2.connect(g);g.connect(ac.destination);o.start();o2.start();o.stop(ac.currentTime+d+.4);o2.stop(ac.currentTime+d+.4)}catch(e){}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function flash(i,ms){B[i].classList.add('on');tone(NOTE[i],ms/1000);await wait(ms);B[i].classList.remove('on')}
+async function play(){turn=false;$('#lv').textContent='الجولة '+AR(seq.length);$('#msg').textContent='👀 ركّز…';await wait(650);
+  const ms=Math.max(220,520-seq.length*18);for(const i of seq){await flash(i,ms);await wait(ms*.45)}
+  pos=0;turn=true;$('#msg').textContent='🎵 دورك! أعد الترتيب'}
+function next(){seq.push(Math.floor(Math.random()*4));play()}
+B.forEach(b=>b.addEventListener('pointerdown',async()=>{if(!turn)return;const i=+b.dataset.i;flash(i,220);
+  if(i!==seq[pos]){turn=false;tone(140,.5);document.body.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300});
+    const got=seq.length-1,nb=got>best;if(nb){best=got;try{localStorage.setItem('lightsBest',best)}catch(e){}$('#bs').textContent='🏆 '+AR(best)}
+    $('#msg').textContent=nb?`رقم قياسي! حفظت ${AR(got)} أضواء 🏆`:`غلطت! وصلت للجولة ${AR(seq.length)} 🎄`;$('#go').textContent='كمان مرة';$('#go').hidden=false;return}
+  pos++;if(pos===seq.length){turn=false;$('#msg').textContent='✨ برافو!';$('#star').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400,transformOrigin:'200px 30px'});await wait(700);next()}}));
+$('#go').addEventListener('click',()=>{$('#go').hidden=true;seq=[];next()});
+</script>
+</body>
+</html>

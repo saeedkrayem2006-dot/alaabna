@@ -36,6 +36,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-
 .cats button{flex:none;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--card);color:var(--ink);font:700 15px Cairo,sans-serif;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
 .cats button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#2b1340}
 .cat[hidden],.note[hidden]{display:none}
+.cats button.xm{border-color:#c1121f;color:#c1121f}
+.cats button.xm[aria-pressed=true]{background:#c1121f;border-color:#c1121f;color:#fff}
+.xmas{position:relative;margin-top:10px;padding:4px 14px 16px;border-radius:24px;background:linear-gradient(135deg,#0b3d24,#14532d 55%,#7a0f1f);color:#fff;overflow:hidden}
+.xmas .shelf p{color:#ffe9b0}
+.xmas .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
+.xmas::before{content:"❄ ✦ ❄ ✦ ❄ ✦ ❄ ✦ ❄ ✦ ❄ ✦ ❄";position:absolute;inset:6px 10px auto;font-size:12px;letter-spacing:10px;color:rgba(255,255,255,.35);white-space:nowrap;overflow:hidden;pointer-events:none}
+
 .shelf{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 12px}
 .shelf h2{font:400 clamp(28px,8vw,36px)/1.1 Lalezar,Cairo;margin:0}
 .shelf p{margin:0;color:var(--mute);font-size:15px}
@@ -108,17 +115,24 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-
     </g></g>
   </svg>
   <h1 class="word">ألعابنا</h1>
-  <p class="tag">٢٦ لعبة للشلّة ولإلك لحالك · على تلفون واحد أو كل واحد على تلفونه · مجاناً</p>
+  <p class="tag">٣١ لعبة للشلّة ولإلك لحالك · 🎄 ألعاب الكريسمس وصلت! · على تلفون واحد أو كل واحد على تلفونه · مجاناً</p>
 </header>
 
 <main class="wrap">
   <nav class="cats" id="cats" aria-label="فئات الألعاب">
     <button data-c="all" aria-pressed="true">الكل</button>
+    <button data-c="xmas" class="xm">🎄 الكريسمس</button>
     <button data-c="solo">🙋 ألعاب شخصية</button>
     <button data-c="one">👨‍👩‍👧 ألعاب مجموعة</button>
     <button data-c="multi">🌐 ألعاب أونلاين</button>
     <button data-c="move">📷 ألعاب بالكاميرا</button>
   </nav>
+
+  <!-- SEASON: Christmas update. To remove it: delete this section and the 🎄 button above (or it hides itself after XMAS_UNTIL). -->
+  <section class="cat xmas" data-c="xmas">
+  <div class="shelf"><h2>🎄 ألعاب الكريسمس</h2><p>تحديث خاص بالعيد، من كل الأنواع ✨</p></div>
+  <div class="grid" id="xmas"></div>
+  </section>
 
   <section class="cat" data-c="solo">
   <div class="shelf"><h2>🙋 ألعاب شخصية</h2><p>إلك لحالك، وأحسن نتيجة إلك بتنحفظ</p></div>
@@ -146,6 +160,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-
 <script>
 {
 const I={
+ gifts:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#0d2a4a"/><rect x="30" y="26" width="20" height="18" fill="#e63946"/><rect x="38" y="26" width="4" height="18" fill="#fff"/><rect x="70" y="40" width="18" height="16" fill="#1f7a4a"/><rect x="77" y="40" width="4" height="16" fill="#fff"/><path d="M38 62 Q36 82 60 82 Q84 82 82 62 Z" fill="#c1121f"/><rect x="34" y="58" width="52" height="7" rx="3" fill="#fff"/>',
+ lights:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#0b2b1f"/><polygon points="60,20 36,58 46,58 30,80 90,80 74,58 84,58" fill="#1f7a4a"/><circle cx="52" cy="48" r="5" fill="#ff4d5e"/><circle cx="68" cy="58" r="5" fill="#ffcf3a"/><circle cx="48" cy="70" r="5" fill="#4cc9f0"/><circle cx="72" cy="72" r="5" fill="#c77dff"/><text x="53" y="26" font-size="12">⭐</text>',
+ snowball:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#eef6ff"/><path d="M10 50 H110" stroke="#cfe8ff" stroke-width="3" stroke-dasharray="6 5"/><circle cx="40" cy="72" r="8" fill="#fff" stroke="#9cc3e6"/><circle cx="40" cy="62" r="6" fill="#fff" stroke="#9cc3e6"/><rect x="35" y="65" width="10" height="3" fill="#e63946"/><circle cx="80" cy="28" r="8" fill="#fff" stroke="#9cc3e6"/><circle cx="80" cy="38" r="6" fill="#fff" stroke="#9cc3e6"/><rect x="75" y="32" width="10" height="3" fill="#2a9d8f"/><circle cx="58" cy="48" r="4" fill="#fff" stroke="#8fb8de"/>',
+ snowcatch:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#10162e"/><circle cx="60" cy="40" r="9" fill="#ffd9b0"/><path d="M60 49 V70 M60 54 L42 38 M60 54 L80 36 M60 70 L50 84 M60 70 L70 84" stroke="#ffd9b0" stroke-width="5" stroke-linecap="round"/><text x="26" y="40" font-size="16">❄️</text><text x="80" y="34" font-size="15">🎁</text><text x="78" y="76" font-size="13">⛄</text>',
+ xquiz:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#b3122e"/><rect x="20" y="22" width="80" height="20" rx="5" fill="#fff"/><text x="52" y="37" font-size="13">🎄؟</text><rect x="20" y="48" width="38" height="14" rx="4" fill="#1f7a4a"/><rect x="62" y="48" width="38" height="14" rx="4" fill="#ffcf3a"/><rect x="20" y="66" width="38" height="14" rx="4" fill="#2f6fe0"/><rect x="62" y="66" width="38" height="14" rx="4" fill="#fff"/>',
  guess:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#0f3b3a"/><rect x="22" y="22" width="76" height="40" rx="6" fill="#8fd3ff"/><circle cx="80" cy="32" r="6" fill="#ffd23f"/><path d="M22 62 L46 38 L62 54 L72 46 L98 62 Z" fill="#2f8f4e"/><rect x="22" y="68" width="34" height="12" rx="4" fill="#4be3a0"/><rect x="64" y="68" width="34" height="12" rx="4" fill="#ffffff" opacity=".35"/>',
  memory:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#1d2b5c"/><rect x="20" y="22" width="22" height="26" rx="4" fill="#2e4a9e"/><rect x="49" y="22" width="22" height="26" rx="4" fill="#fff"/><rect x="78" y="22" width="22" height="26" rx="4" fill="#2e4a9e"/><rect x="20" y="54" width="22" height="26" rx="4" fill="#fff"/><rect x="49" y="54" width="22" height="26" rx="4" fill="#2e4a9e"/><rect x="78" y="54" width="22" height="26" rx="4" fill="#2e4a9e"/><text x="51" y="42" font-size="15">🦁</text><text x="22" y="74" font-size="15">🦁</text>',
  jump:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#ffc27a"/><rect x="10" y="66" width="100" height="20" fill="#8f3d3d"/><circle cx="40" cy="44" r="11" fill="#9b5de5"/><circle cx="44" cy="41" r="3" fill="#fff"/><rect x="74" y="46" width="8" height="20" rx="4" fill="#2f8f4e"/><rect x="68" y="52" width="5" height="8" rx="2" fill="#2f8f4e"/><circle cx="60" cy="30" r="4" fill="#ffcf3a"/><circle cx="70" cy="26" r="4" fill="#ffcf3a"/>',
@@ -194,6 +213,11 @@ const card=([k,t,d,p,c])=>`<a class="g" href="${file[k]||k}.html" style="--c:${c
 document.getElementById('one').innerHTML=ONE.map(card).join('');
 document.getElementById('multi').innerHTML=MULTI.map(card).join('');
 document.getElementById('solo').innerHTML=[['guess','احزر الصورة','صور حقيقية لحيوانات ومعالم وأكلات، احزر شو هي واعرف معلومة عنها','لشخص واحد','#0f3b3a'],['memory','ذاكرة الحيوانات','اقلب الكروت ولاقي الأزواج بصور حيوانات حقيقية ومعلومات','لشخص واحد','#2e4a9e'],['jump','نط نط','اكبس لتنط فوق العرقلات واجمع الذهب، وكل ما تكمّل بتسرع','لشخص واحد','#ff9a5a'],['snake','الحيّة','اسحب لتلفّ الحيّة، كُل الفواكه وكبّر وما تخبط','لشخص واحد','#2f8f4e'],['stars','اصطاد النجوم','بالكاميرا: المس النجوم بإيديك وإجريك قبل ما تختفي','لشخص واحد · كاميرا','#3a3a8a']].map(card).join('');
+
+// SEASON: Christmas list. It hides itself after this date; to remove it sooner, delete these lines and the section.
+const XMAS_UNTIL=new Date('2027-01-15');
+if(new Date()<XMAS_UNTIL){document.getElementById('xmas').innerHTML=[['gifts','التقط الهدايا','حرّك كيس بابا نويل والتقط الهدايا، وانتبه من الفحم','لشخص واحد','#0d2a4a'],['lights','أضواء الشجرة','الشجرة بتضوّي كرات ورا بعض، احفظ الترتيب وأعده','لشخص واحد','#0b2b1f'],['snowball','حرب الثلج','لاعبين على تلفون واحد: اهرب وارمي كرات ثلج على صاحبك','٢ على تلفون واحد','#2a6fb0'],['xquiz','تحدي الكريسمس','مسابقة أونلاين عن الميلاد والشتا وبابا نويل','أونلاين · ٢ أو أكثر','#b3122e'],['snowcatch','امسك الثلج','بالكاميرا: المس الثلج والهدايا بإيديك وإجريك وابعد عن النار','لشخص واحد · كاميرا','#1f6f4a']].map(card).join('')}
+else{document.querySelector('section.xmas')?.remove();document.querySelector('#cats .xm')?.remove()}
 
 (()=>{const bs=[...document.querySelectorAll('#cats button')];
  function pick(c,save){bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));

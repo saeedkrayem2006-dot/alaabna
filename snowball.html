@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>حرب الثلج ❄️ — ألعابنا</title>
+<meta name="description" content="لعبة كريسمس لاثنين على تلفون واحد: كل واحد من جهة، حرّك رجل الثلج تبعك وارمي كرات ثلج على صاحبك. أول واحد بيوصل ٧ بيربح!">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="ألعابنا">
+<meta name="theme-color" content="#cfe8ff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: loud, silly, two friends shoving the phone back and forth.
+IDEA: a snowy yard split by a wall of snow; each side has a snowman; slide to dodge, tap to throw.
+PICTURE: pale snow field, a low snow wall across the middle, a red-scarf snowman at the bottom and a green-scarf one at the top (turned for the player opposite).
+COLOUR and TYPE: snow #eef6ff / #cfe8ff, red #e63946, green #2a9d8f, ink #1d3557; Lalezar scores, Cairo text.
+LAYOUT: phone flat on the table; full-bleed canvas, each half belongs to one player; scores read from each side.
+*/
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#eef6ff;font:16px/1.5 Cairo,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+[hidden]{display:none!important}
+.ov{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(29,53,87,.35)}
+.card{width:min(420px,100%);background:#fff;color:#1d3557;border-radius:24px;padding:20px;display:grid;gap:10px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+h1{font:400 50px/1 Lalezar,Cairo;margin:0}
+.card p{margin:0}
+.big{min-height:60px;border:0;border-radius:18px;background:#e63946;color:#fff;font:400 30px Lalezar,Cairo;box-shadow:0 6px 0 #9d1c26;cursor:pointer}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #9d1c26}
+.back{position:fixed;top:50%;left:8px;transform:translateY(-50%);color:#1d3557;font-weight:900;text-decoration:none;background:rgba(255,255,255,.7);border-radius:999px;padding:4px 12px;z-index:3;font-size:14px}
+.rot{transform:rotate(180deg)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<a class="back" href="index.html">→ ألعابنا</a>
+<div class="ov" id="start"><div class="card">
+  <h1>حرب الثلج ❄️</h1>
+  <p><b>لاعبين على تلفون واحد.</b> حطّوا التلفون عالطاولة وكل واحد يقعد من جهة.</p>
+  <p>حرّك إصبعك بنصّك لتحرّك رجل الثلج تبعك وتهرب، و<b>كل كبسة بترمي كرة ثلج</b> لقدّام. أول واحد بيصيب صاحبه ٧ مرات بيربح! 🎄</p>
+  <button class="big" id="go">يلا نلعب ☃️</button>
+</div></div>
+<div class="ov" id="over" hidden><div class="card">
+  <h1 id="ot"></h1><div class="card rot" style="box-shadow:none;padding:0"><h1 id="ot2" style="font-size:30px"></h1></div>
+  <button class="big" id="again">جولة ثانية</button>
+</div></div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),$=s=>document.querySelector(s),AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const WIN=7,COL=['#e63946','#2a9d8f'],NAME=['الأحمر','الأخضر'];
+let W,H,u,P,balls,parts,run=false,last=0,ac,flakes;
+function fit(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);u=Math.min(W,H*.6)/400}
+addEventListener('resize',fit);fit();
+flakes=Array.from({length:50},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2}));
+function beep(f,d=.1,type='triangle',v=.06){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+// player 0 at the bottom, player 1 at the top (turned around)
+function reset(){P=[0,1].map(i=>({x:W/2,tx:W/2,score:0,cd:0,hitT:0}));balls=[];parts=[]}
+const Y=i=>i===0?H-70*u:70*u,R=()=>26*u;
+const touches=new Map();
+function own(y){return y>H/2?0:1}
+addEventListener('pointerdown',e=>{if(!run||e.target.closest('button,a'))return;const i=own(e.clientY);touches.set(e.pointerId,i);P[i].tx=e.clientX;throwBall(i)});
+addEventListener('pointermove',e=>{if(!run)return;const i=touches.get(e.pointerId);if(i!=null)P[i].tx=e.clientX});
+addEventListener('pointerup',e=>touches.delete(e.pointerId));addEventListener('pointercancel',e=>touches.delete(e.pointerId));
+function throwBall(i){const p=P[i],now=performance.now();if(now<p.cd)return;p.cd=now+380;
+  balls.push({o:i,x:p.x,y:Y(i)+(i?1:-1)*R()*1.4,vy:(i?1:-1)*560*u,vx:(p.tx-p.x)*.8,r:9*u});beep(i?520:440,.06,'square',.03)}
+function step(dt,now){
+  P.forEach(p=>{p.x+=(p.tx-p.x)*Math.min(1,dt*9);p.x=Math.max(R(),Math.min(W-R(),p.x))});
+  balls.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=1-dt*.5;
+    // the snow wall in the middle blocks low throws only at its posts
+    const t=1-b.o,q=P[t];if(!b.done&&Math.hypot(b.x-q.x,b.y-(Y(t)-(t?-1:1)*R()*.3))<R()*1.15+b.r&&now>q.hitT+500){b.done=1;P[b.o].score++;q.hitT=now;beep(220,.2,'sawtooth',.06);
+      for(let k=0;k<14;k++)parts.push({x:b.x,y:b.y,vx:(Math.random()-.5)*300*u,vy:(Math.random()-.5)*300*u,l:.6});
+      if(P[b.o].score>=WIN)end(b.o)}
+    if(b.y<-30||b.y>H+30)b.done=1});
+  balls.forEach(b=>{if(b.done)return;posts().forEach(x=>{if(Math.abs(b.x-x)<16*u&&Math.abs(b.y-H/2)<14*u){b.done=1;for(let k=0;k<8;k++)parts.push({x:b.x,y:b.y,vx:(Math.random()-.5)*200*u,vy:(Math.random()-.5)*200*u,l:.5})}})});
+  balls=balls.filter(b=>!b.done);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt});parts=parts.filter(p=>p.l>0)}
+function posts(){const t=performance.now()/2600;return [W*(.25+.12*Math.sin(t)),W*(.75+.12*Math.sin(t+2))]}
+function end(w){run=false;beep(784,.15);setTimeout(()=>beep(1047,.3),150);setTimeout(()=>{$('#ot').textContent=`${w?'☃️':'⛄'} ربح ${NAME[w]}!`;$('#ot2').textContent=`ربح ${NAME[w]}! ${AR(P[w].score)} – ${AR(P[1-w].score)}`;$('#over').hidden=false},700)}
+function snowman(i,now){const p=P[i],y=Y(i),r=R(),hit=now-p.hitT<400;ctx.save();ctx.translate(p.x,y);if(i)ctx.rotate(Math.PI);if(hit)ctx.translate((Math.random()-.5)*8,0);
+  ctx.fillStyle='rgba(0,0,0,.08)';ctx.beginPath();ctx.ellipse(0,r*1.05,r*1.1,r*.25,0,0,7);ctx.fill();
+  ctx.fillStyle=hit?'#ffd6d6':'#fff';ctx.strokeStyle='#9cc3e6';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,r*.35,r*.75,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(0,-r*.55,r*.5,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle=COL[i];ctx.fillRect(-r*.5,-r*.18,r,r*.16);ctx.fillRect(r*.15,-r*.1,r*.16,r*.45);
+  ctx.fillStyle='#1d3557';ctx.beginPath();ctx.arc(-r*.17,-r*.65,r*.07,0,7);ctx.arc(r*.17,-r*.65,r*.07,0,7);ctx.fill();ctx.fillStyle='#ff8c1a';ctx.beginPath();ctx.moveTo(0,-r*.55);ctx.lineTo(r*.28,-r*.5);ctx.lineTo(0,-r*.45);ctx.fill();
+  ctx.fillStyle='#1d3557';ctx.fillRect(-r*.35,-r*1.12,r*.7,r*.12);ctx.fillRect(-r*.24,-r*1.45,r*.48,r*.35);
+  ctx.restore()}
+function draw(now){ctx.fillStyle='#eef6ff';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(230,57,70,.07)';ctx.fillRect(0,H/2,W,H/2);ctx.fillStyle='rgba(42,157,143,.07)';ctx.fillRect(0,0,W,H/2);
+  flakes.forEach(f=>{f.y=(f.y+.0008)%1;ctx.fillStyle='#cfe8ff';ctx.beginPath();ctx.arc(f.x*W,f.y*H,f.r*u,0,7);ctx.fill()});
+  ctx.strokeStyle='#cfe8ff';ctx.lineWidth=6*u;ctx.setLineDash([12*u,10*u]);ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();ctx.setLineDash([]);
+  posts().forEach(x=>{ctx.fillStyle='#fff';ctx.strokeStyle='#9cc3e6';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-18*u,H/2-14*u,36*u,28*u,12*u);ctx.fill();ctx.stroke();ctx.font=`${16*u}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🎄',x,H/2-20*u)});
+  if(P){snowman(0,now);snowman(1,now);
+    balls.forEach(b=>{ctx.fillStyle='#fff';ctx.strokeStyle='#8fb8de';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();ctx.stroke()});
+    parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.l*2);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,3*u,0,7);ctx.fill();ctx.globalAlpha=1});
+    [0,1].forEach(i=>{ctx.save();ctx.translate(W-46*u,i?H/2-60*u:H/2+60*u);if(i)ctx.rotate(Math.PI);ctx.fillStyle=COL[i];ctx.beginPath();ctx.roundRect(-34*u,-22*u,68*u,44*u,22*u);ctx.fill();ctx.fillStyle='#fff';ctx.font=`400 ${28*u}px Lalezar,Cairo`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(AR(P[i].score),0,2*u);ctx.restore()})}}
+function loop(now){const dt=Math.min(.033,(now-(last||now))/1000);last=now;if(run)step(dt,now);draw(now);requestAnimationFrame(loop)}
+function begin(){fit();reset();$('#start').hidden=true;$('#over').hidden=true;run=true;beep(660,.1)}
+$('#go').addEventListener('click',begin);$('#again').addEventListener('click',begin);
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
