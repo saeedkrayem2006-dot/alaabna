@@ -103,7 +103,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-
     </g></g>
   </svg>
   <h1 class="word">ألعابنا</h1>
-  <p class="tag">١٥ لعبة للشلّة · على تلفون واحد أو كل واحد على تلفونه · مجاناً</p>
+  <p class="tag">١٩ لعبة للشلّة · على تلفون واحد أو كل واحد على تلفونه · مجاناً</p>
 </header>
 
 <main class="wrap">
@@ -133,6 +133,10 @@ const I={
  rps:'<circle cx="28" cy="56" r="18" fill="#fff"/><rect x="46" y="36" width="30" height="40" rx="4" fill="#fff"/><g stroke="#fff" stroke-width="7" stroke-linecap="round"><line x1="88" y1="36" x2="108" y2="76"/><line x1="108" y1="36" x2="88" y2="76"/></g>',
  ladder:'<rect x="14" y="60" width="28" height="28" rx="5" fill="#f3d49c"/><rect x="46" y="60" width="28" height="28" rx="5" fill="#f3d49c"/><rect x="78" y="60" width="28" height="28" rx="5" fill="#f3d49c"/><rect x="46" y="14" width="28" height="28" rx="5" fill="#ffd23f"/><path d="M60 46 V56" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
  drawon:'<rect x="14" y="18" width="92" height="66" rx="6" fill="#fffdf6"/><path d="M28 64 Q36 34 50 52 T78 40" stroke="#2f6fe0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="88" cy="34" r="8" fill="#f7b500"/><path d="M44 84 L60 96 L76 84" fill="#fffdf6"/>',
+ statue:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#1f4a6b"/><circle cx="60" cy="30" r="9" fill="#bfe6ff"/><path d="M60 40 V62 M60 46 L44 36 M60 46 L76 36 M60 62 L50 80 M60 62 L70 80" stroke="#bfe6ff" stroke-width="6" stroke-linecap="round" fill="none"/><text x="92" y="36" font-size="20">❄️</text><text x="16" y="36" font-size="16">🎵</text>',
+ fruit:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#1f5a2e"/><text x="22" y="62" font-size="30">🍉</text><text x="64" y="50" font-size="26">🍊</text><path d="M18 78 L100 24" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/><path d="M18 78 L100 24" stroke="#7ee081" stroke-width="2" stroke-linecap="round"/>',
+ wall:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#b5482f"/><path d="M10 32 H110 M10 50 H110 M10 68 H110 M35 14 V32 M75 14 V32 M55 32 V50 M95 32 V50 M35 50 V68 M75 50 V68" stroke="#7c2c1b" stroke-width="2"/><circle cx="60" cy="28" r="7" fill="#10162e" stroke="#ffb36b" stroke-width="2"/><path d="M60 38 V60 M60 44 L44 30 M60 44 L76 30 M60 60 L48 82 M60 60 L72 82" stroke="#10162e" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M60 38 V60 M60 44 L44 30 M60 44 L76 30 M60 60 L48 82 M60 60 L72 82" stroke="#ffb36b" stroke-width="2" stroke-linecap="round" fill="none" opacity=".8"/>',
+ dub:'<rect x="12" y="14" width="96" height="62" rx="6" fill="#ffc94a"/><rect x="18" y="20" width="84" height="50" rx="4" fill="#2a0a14"/><circle cx="48" cy="44" r="12" fill="#6b6f80"/><path d="M38 36 L40 24 L46 33 Z M58 36 L56 24 L50 33 Z" fill="#6b6f80"/><circle cx="76" cy="46" r="8" fill="#ff8a1a"/><rect x="52" y="80" width="16" height="22" rx="8" fill="#ff3b3b"/><path d="M46 94 Q60 108 74 94" stroke="#fff" stroke-width="3" fill="none"/><path d="M60 102 V110" stroke="#fff" stroke-width="3"/>',
  six7:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#2a1640"/><circle cx="36" cy="38" r="17" fill="#ff7a1a"/><text x="36" y="47" text-anchor="middle" font-family="Lalezar,Cairo" font-size="26" fill="#fff">6</text><circle cx="84" cy="58" r="17" fill="#22d3ee"/><text x="84" y="67" text-anchor="middle" font-family="Lalezar,Cairo" font-size="26" fill="#fff">7</text><path d="M48 50 L72 50" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><path d="M36 60 V76 M84 36 V22" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>',
  dodge:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#1d2a5c"/><rect x="20" y="22" width="30" height="30" rx="6" fill="#ff3d7f"/><path d="M27 29 L43 45 M43 29 L27 45" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="70" y="48" width="30" height="30" rx="6" fill="#ff3d7f"/><path d="M77 55 L93 71 M93 55 L77 71" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="38" r="7" fill="#ffd23f"/><path d="M60 46 V64 M60 52 L48 44 M60 52 L72 46 M60 64 L52 78 M60 64 L68 78" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" fill="none"/>',
  fake:'<rect x="14" y="16" width="92" height="68" rx="6" fill="#fbf6ea"/><path d="M26 66 Q38 40 50 58" stroke="#e8463a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 58 Q62 30 76 50" stroke="#2f6fe0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M76 50 Q86 64 94 40" stroke="#2fbf6a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="92" cy="26" r="11" fill="#ff7fb3"/><text x="92" y="32" text-anchor="middle" font-family="Lalezar,Cairo" font-size="17" fill="#2a0f2e">؟</text>',
@@ -145,7 +149,8 @@ const ONE=[
  ['spy','مين الجاسوس؟','اثنين بيعرفوا الكلمة وواحد بيمثّل','٣ لاعبين','#e9d6a8'],
  ['fastest','مين الأسرع؟','لما يصير أخضر اكبس… بس مش قبل!','٣ لاعبين','#2a1f4a'],
  ['tug','شد الحبل','اكبسوا بسرعة واسحبوا الشريطة لعندكم','فريقين','#3fa34d'],
- ['draw','ارسم وخمّن','واحد بيرسم والباقيين بيخمّنوا','٢ أو أكثر','#c99a62']];
+ ['draw','ارسم وخمّن','واحد بيرسم والباقيين بيخمّنوا','٢ أو أكثر','#c99a62'],
+ ['dub','دبلجة الشلّة','كل واحد بيسجّل صوته على مشهد كرتون، وبالآخر بتطلع الحلقة فيديو','١ أو أكثر','#8e1b2e']];
 const MULTI=[
  ['quiz','تحدي المعلومات','١٠ أسئلة، الأسرع بياخد أكثر','٢ أو أكثر','#ff7a2f'],
  ['rps','حجر ورقة مقص','الكل بيختار بنفس الوقت','٢ أو أكثر','#19c7a0'],
@@ -157,7 +162,7 @@ const file={spyon:'spy-online',drawon:'draw-online'};
 const card=([k,t,d,p,c])=>`<a class="g" href="${file[k]||k}.html" style="--c:${c}"><div class="art"><svg viewBox="0 0 120 100" aria-hidden="true">${I[k]}</svg></div><div class="tx"><b>${t}</b><span>${d}</span><i>${p}</i></div></a>`;
 document.getElementById('one').innerHTML=ONE.map(card).join('');
 document.getElementById('multi').innerHTML=MULTI.map(card).join('');
-document.getElementById('move').innerHTML=[['dodge','اهرب من الـX','كلكم قدّام الكاميرا: زيحوا من مربعات X قبل ما يخلص العد، وفقّعوا البالونات','١ لـ٤','#ff3d7f'],['six7','٦٧','إيد ٦ وإيد ٧: نزّل وطلّع بسرعة، وأول واحد بيوصل ٦٧ بيربح','١ لـ٤','#ff7a1a']].map(card).join('');
+document.getElementById('move').innerHTML=[['dodge','اهرب من الـX','كلكم قدّام الكاميرا: زيحوا من مربعات X قبل ما يخلص العد، وفقّعوا البالونات','١ لـ٤','#ff3d7f'],['six7','٦٧','إيد ٦ وإيد ٧: نزّل وطلّع بسرعة، وأول واحد بيوصل ٦٧ بيربح','١ لـ٤','#ff7a1a'],['statue','تمثال!','ارقصوا مع الموسيقى، ولما توقف جمّدوا! اللي بيتحرك بيخسر','١ لـ٤','#3a8fc9'],['fruit','قطّع الفواكه','قطّعوا الفواكه بإيديكم بالهوا، وانتبهوا من القنابل','١ لـ٤','#2f9e44'],['wall','الحيط','حيط جاي عليكم فيه فتحة بشكل جسم، اعملوا نفس الشكل!','١ لـ٤','#b5482f']].map(card).join('');
 
 }
 </script>

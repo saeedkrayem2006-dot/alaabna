@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الحيط — ألعابنا</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="ألعابنا">
+<meta name="theme-color" content="#ffcf33">
+<meta name="description" content="لعبة الحيط بالكاميرا: حيط جاي عليكم وفيه فتحة بشكل جسم، اعملوا نفس الشكل عشان تفوتوا منه!">
+<script src="landscape.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: game-show tension, then a big crash or a cheer.
+IDEA: "hole in the wall" — a brick wall rushing at you with your shape cut out.
+PICTURE: camera full screen, a red brick wall zooming in with body-shaped holes outlined in each player colour.
+COLOUR and TYPE: brick red #b5482f, warm orange accent #ffb36b; Lalezar shouts, Cairo text.
+*/
+:root{--acc:#ffb36b;--bg:#6b2a1a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#10162e;color:#fff;font:16px/1.5 Cairo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+.home{position:fixed;top:12px;right:12px;z-index:20;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(0,0,0,.4);color:#fff;font:700 15px Cairo;text-decoration:none}
+#stage{position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+video{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+.panel{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:56px 18px 18px;text-align:center;background:radial-gradient(circle at 50% 0%,var(--bg),#10162e 70%);overflow:auto}
+.panel>:first-child{margin-top:auto}.panel>:last-child{margin-bottom:auto}
+h1{font:400 clamp(44px,13vh,96px)/1 Lalezar,Cairo;margin:0;color:var(--acc)}
+h2{font:400 clamp(26px,7vh,44px)/1.15 Lalezar,Cairo;margin:0}
+.sub{margin:0;opacity:.9;max-width:600px}
+.tips{width:min(600px,100%);display:grid;gap:4px;text-align:start;font-size:15px;background:rgba(255,255,255,.07);border-radius:16px;padding:10px 14px}
+.big{min-height:58px;width:min(480px,100%);border:0;border-radius:18px;background:var(--acc);color:#10162e;font:400 30px Lalezar,Cairo;box-shadow:0 5px 0 rgba(0,0,0,.35);cursor:pointer}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.ghost{min-height:46px;width:min(480px,100%);border-radius:16px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font:700 17px Cairo}
+.err{color:#ffd0d0;background:rgba(255,60,60,.22);border-radius:12px;padding:8px 12px;max-width:480px}
+.spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--acc);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.board{display:grid;gap:8px;width:min(480px,100%)}
+.board div{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-radius:16px;font:900 19px Cairo}
+.board span:last-child{font:400 28px/1 Lalezar,Cairo}
+.ctrl{position:fixed;bottom:14px;left:14px;z-index:15;display:flex;gap:8px}
+.ctrl button{min-height:42px;padding:0 14px;border-radius:99px;border:0;background:rgba(0,0,0,.45);color:#fff;font:700 14px Cairo}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<a class="home" href="index.html">→ ألعابنا</a>
+<div id="stage"><canvas id="cv"></canvas><video id="vid" playsinline muted></video></div>
+<div class="ctrl" id="ctrl" hidden><button id="flipB">🔄 قلب الكاميرا</button><button id="quitB">✕ وقّف</button></div>
+
+<section class="panel" id="start">
+  <h1>الحيط 🧱</h1>
+  <p class="sub">حيط جاي عليكم وفيه فتحة بشكل جسم، لكل واحد فتحة بلونه. اعملوا نفس الشكل بجسمكم قبل ما يوصل الحيط، وإلا… 💥</p>
+  <div class="tips"><div>👥 من لاعب لـ٤ لاعبين، كل واحد قدّام فتحته.</div><div>📱 حطّوا التلفون بالعرض على اشي ثابت، وارجعوا لورا كثير لتبيّنوا من الراس للإجرين.</div><div>🧍 بالبداية وقفوا عادي ومستقيمين، عشان الكاميرا تعرف طولكم.</div>
+    <div>🎨 كل لاعب بياخد لون، والكاميرا بتلحقه حتى لو تحرّك أو طلع وفات.</div>
+  </div>
+  <button class="big" id="goB">شغّل الكاميرا ويلا!</button>
+  <p class="err" id="err" hidden></p>
+</section>
+<section class="panel" id="load" hidden>
+  <div class="spin"></div>
+  <h2 id="loadT">عم نجهّز الكاميرا…</h2>
+  <p class="sub" id="loadS">أول مرة بياخد كم ثانية.</p>
+</section>
+<section class="panel" id="end" hidden>
+  <h2 id="champ"></h2>
+  <div class="board" id="board"></div>
+  <button class="big" id="againB">كمان مرة!</button>
+  <button class="ghost" id="menuB">رجوع</button>
+</section>
+
+<script src="cam.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d'),vid=$('#vid');
+let running=false,raf=0,phase='calib';
+let actx=null;
+function ac(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();return actx}
+function beep(f,d,t,v){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=t||'triangle';o.frequency.value=f;g.gain.value=v||.07;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.stop(a.currentTime+d)}catch(e){}}
+const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ar';u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const panel=id=>['start','load','end'].forEach(p=>$('#'+p).hidden=p!==id);
+function err(m){const e=$('#err');e.textContent=m;e.hidden=!m}
+function fit(){const d=devicePixelRatio||1;cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);
+const rr=(x,y,w,h,r)=>Cam.rr(ctx,x,y,w,h,r);
+const txt=(t,x,y,s,c)=>Cam.text(ctx,t,x,y,s,c);
+/* scores along the top, one pill per player in their colour */
+function hud(vals,W,top){
+  ctx.font='400 22px Lalezar,Cairo';const items=Cam.players.map(p=>({p,t:`${p.id+1} · ${vals(p)}`}));items.forEach(i=>i.w=ctx.measureText(i.t).width+26);
+  let x=W/2+items.reduce((a,i)=>a+i.w+8,-8)/2;
+  items.forEach(i=>{x-=i.w;ctx.globalAlpha=i.p.dim?.45:1;ctx.fillStyle=i.p.col;rr(x,top||14,i.w,36,18);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i.t,x+i.w/2,(top||14)+19);x-=8;ctx.globalAlpha=1});
+}
+function finish(title,rows){
+  running=false;cancelAnimationFrame(raf);$('#ctrl').hidden=true;Game.stop&&Game.stop();panel('end');
+  $('#champ').textContent=title;
+  $('#board').innerHTML=rows.map(r=>`<div style="background:${r.c}"><span>${r.l}</span><span>${r.v}</span></div>`).join('');
+  say(title.replace(/[^؀-ۿ\s!]/g,''));
+}
+function ranking(score,unit){
+  const rows=Cam.players.slice().sort((a,b)=>score(b)-score(a));
+  return rows.map((p,i)=>({c:p.col,l:`${i+1}. لاعب ${p.id+1} (${p.name})`,v:score(p)+(unit||'')}));
+}
+function bestRow(key,val,lower){
+  let best=+(localStorage.getItem(key)||0);const nb=lower?(!best||val<best):val>best;if(nb){best=val;try{localStorage.setItem(key,val)}catch(e){}}
+  return {nb,row:{c:'rgba(255,255,255,.12)',l:'أحسن رقم إلك',v:best}};
+}
+
+/* ---------------- الحيط ---------------- */
+/* body shapes in "torso units" (shoulder-to-hip length), feet at (0,0), up is negative */
+const L=(a,b,c)=>[a,b,c].filter(Boolean);
+const legs=(sp)=>[[[-.15,-1.8],[-.15-sp*.4,-.9],[-.18-sp*.8,0]],[[.15,-1.8],[.15+sp*.4,-.9],[.18+sp*.8,0]]];
+const POSES=[
+ {n:'إيدين لفوق',e:'🙌',head:[0,-3.3],torso:[[0,-1.8],[0,-2.75]],limbs:[[[-.4,-2.75],[-.48,-3.35],[-.55,-3.95]],[[.4,-2.75],[.48,-3.35],[.55,-3.95]],...legs(0)]},
+ {n:'طيّارة',e:'✈️',head:[0,-3.3],torso:[[0,-1.8],[0,-2.75]],limbs:[[[-.4,-2.75],[-.95,-2.75],[-1.5,-2.75]],[[.4,-2.75],[.95,-2.75],[1.5,-2.75]],...legs(0)]},
+ {n:'نجمة',e:'⭐',head:[0,-3.3],torso:[[0,-1.8],[0,-2.75]],limbs:[[[-.4,-2.75],[-.8,-3.25],[-1.2,-3.75]],[[.4,-2.75],[.8,-3.25],[1.2,-3.75]],...legs(.9)]},
+ {n:'رجل وحدة',e:'🦩',head:[0,-3.3],torso:[[0,-1.8],[0,-2.75]],limbs:[[[-.4,-2.75],[-.95,-2.75],[-1.5,-2.75]],[[.4,-2.75],[.95,-2.75],[1.5,-2.75]],[[-.15,-1.8],[-.15,-.9],[-.18,0]],[[.15,-1.8],[.7,-1.7],[.62,-.95]]]},
+ {n:'قرفصة',e:'🐸',head:[0,-2.45],torso:[[0,-1],[0,-1.95]],limbs:[[[-.4,-1.95],[-.9,-1.75],[-1.35,-1.85]],[[.4,-1.95],[.9,-1.75],[1.35,-1.85]],[[-.15,-1],[-.65,-.6],[-.35,0]],[[.15,-1],[.65,-.6],[.35,0]]]},
+ {n:'ديسكو',e:'🕺',head:[0,-3.3],torso:[[0,-1.8],[0,-2.75]],limbs:[[[.4,-2.75],[.8,-3.25],[1.2,-3.75]],[[-.4,-2.75],[-.8,-2.3],[-1.2,-1.85]],...legs(.4)]},
+ {n:'إيدين عالراس',e:'🙆',head:[0,-3.3],torso:[[0,-1.8],[0,-2.75]],limbs:[[[-.4,-2.75],[-.95,-3.25],[-.3,-3.75]],[[.4,-2.75],[.95,-3.25],[.3,-3.75]],...legs(.3)]},
+];
+function lean(p,a){// tilt the upper body around the hips
+  const c=[0,p.torso[0][1]],R=([x,y])=>{if(y>c[1]-.01)return[x,y];const dx=x-c[0],dy=y-c[1];return[c[0]+dx*Math.cos(a)-dy*Math.sin(a),c[1]+dx*Math.sin(a)+dy*Math.cos(a)]};
+  return {...p,n:'مايل',e:'↗️',head:R(p.head),torso:p.torso.map(R),limbs:p.limbs.map((l,i)=>i<2?l.map(R):l)}}
+POSES.push(lean(POSES[0],.42));
+const Game={masks:true,gap:40,hint:'🧱 الحيط جاي! اعملوا نفس شكل الفتحة اللي بلونكم',
+  reset(){this.wall=null},
+  begin(now,W,H){Cam.players.forEach(p=>{p.score=0;p.res=null});this.n=0;this.total=8;this.spawn(now,W,H)},
+  unit(p){// torso length in screen px
+    const s=[Cam.pt(p,11),Cam.pt(p,12)],h=[Cam.pt(p,23),Cam.pt(p,24)];
+    if(s[0]&&s[1]&&h[0]&&h[1]){const a={x:(s[0].x+s[1].x)/2,y:(s[0].y+s[1].y)/2},b={x:(h[0].x+h[1].x)/2,y:(h[0].y+h[1].y)/2};return {u:Math.hypot(a.x-b.x,a.y-b.y),hip:b}}
+    if(s[0]&&s[1]){const sh=Math.hypot(s[0].x-s[1].x,s[0].y-s[1].y);return {u:sh*1.35,hip:{x:(s[0].x+s[1].x)/2,y:(s[0].y+s[1].y)/2+sh*1.35}}}
+    return null;
+  },
+  spawn(now,W,H){
+    this.n++;const pose=POSES[Math.floor(Math.random()*POSES.length)];
+    const holes=[];
+    Cam.players.forEach(p=>{
+      const m=this.unit(p);if(!m){p.hole=null;return}
+      p.u=p.u?p.u*.7+m.u*.3:m.u;let u=Math.max(30,Math.min(p.u,H/4.6));
+      const a1=Cam.pt(p,27),a2=Cam.pt(p,28);let feet=a1&&a2?Math.max(a1.y,a2.y)+u*.08:m.hip.y+u*1.8;feet=Math.min(feet,H-4);
+      u=Math.max(24,Math.min(u,(feet-36)/3.85));// the whole shape must fit on screen
+      const ox=m.hip.x,P=([x,y])=>[ox+x*u,feet+y*u];
+      const limb=new Path2D(),torso=new Path2D(),head=new Path2D();
+      pose.limbs.forEach(l=>{const q=l.map(P);limb.moveTo(q[0][0],q[0][1]);q.slice(1).forEach(v=>limb.lineTo(v[0],v[1]))});
+      const t=pose.torso.map(P);torso.moveTo(t[0][0],t[0][1]);torso.lineTo(t[1][0],t[1][1]);
+      const hd=P(pose.head);head.arc(hd[0],hd[1],u*.45,0,7);
+      p.hole={limb,torso,head,lw:u*.5,tw:u*1.05,box:[ox-u*2,feet-u*4.4,ox+u*2,feet+u*.2]};holes.push(p);
+    });
+    // paint the wall once, then zoom it in
+    const c=this.wc||(this.wc=document.createElement('canvas'));c.width=W;c.height=H;const x=c.getContext('2d');
+    x.fillStyle='#b5482f';x.fillRect(0,0,W,H);const bh=Math.max(26,H/14),bw=bh*2.2;x.strokeStyle='#7c2c1b';x.lineWidth=3;
+    for(let r=0;r*bh<H;r++){x.beginPath();x.moveTo(0,r*bh);x.lineTo(W,r*bh);x.stroke();for(let k=-1;k*bw<W;k++){const xx=k*bw+(r%2?bw/2:0);x.beginPath();x.moveTo(xx,r*bh);x.lineTo(xx,r*bh+bh);x.stroke()}}
+    x.lineCap='round';x.lineJoin='round';
+    holes.forEach(p=>{const h=p.hole;x.strokeStyle=p.col;x.fillStyle=p.col;x.lineWidth=h.lw+14;x.stroke(h.limb);x.lineWidth=h.tw+14;x.stroke(h.torso);x.save();x.lineWidth=14;x.stroke(h.head);x.fill(h.head);x.restore()});
+    x.globalCompositeOperation='destination-out';
+    holes.forEach(p=>{const h=p.hole;x.lineWidth=h.lw;x.stroke(h.limb);x.lineWidth=h.tw;x.stroke(h.torso);x.fill(h.head)});
+    x.globalCompositeOperation='source-over';
+    this.pose=pose;this.t0=now;this.dur=Math.max(2800,5200-this.n*300);this.ph='come';Cam.players.forEach(p=>p.res=null);
+    say(pose.n);beep(520,.15);
+  },
+  judge(now){
+    const P=Cam.players;
+    P.forEach(p=>{
+      const h=p.hole;if(!h){p.res='miss';return}
+      if(!Cam.visible(p,now,600)){p.res='miss';return}
+      const [x0,y0,x1,y1]=h.box,step=Math.max(6,(x1-x0)/28);let tot=0,inn=0;
+      for(let y=y0;y<y1;y+=step)for(let x=x0;x<x1;x+=step){if(!Cam.maskAt(p,x,y))continue;tot++;
+        ctx.lineWidth=h.lw*1.15;let ok=ctx.isPointInStroke(h.limb,x,y);if(!ok){ctx.lineWidth=h.tw*1.1;ok=ctx.isPointInStroke(h.torso,x,y)}if(!ok)ok=ctx.isPointInPath(h.head,x,y);if(ok)inn++}
+      // also count body that sticks out of the hole's box: it hits the wall too
+      const out=tot?1-inn/tot:1;p.fit=tot?Math.round(inn/tot*100):0;
+      p.res=tot>=8&&out<.25?'pass':'hit';if(p.res==='pass')p.score++;
+    });
+    const all=P.every(p=>p.res==='pass');all?(beep(784,.1),setTimeout(()=>beep(1046,.2),110)):beep(110,.5,'sawtooth',.14);
+    this.ph='hit';this.t0=now;this.shake=P.some(p=>p.res!=='pass')?now+400:0;
+  },
+  frame(now,W,H){
+    const t=now-this.t0,P=Cam.players;
+    if(this.ph==='come'){
+      const k=Math.min(1,t/this.dur),s=.12+.88*k*k,cx=W/2,cy=H*.55;
+      ctx.save();ctx.globalAlpha=.45+.5*k;ctx.translate(cx,cy);ctx.scale(s,s);ctx.translate(-cx,-cy);ctx.drawImage(this.wc,0,0,W,H);ctx.restore();
+      // ghost of your hole on you, so you know which shape is yours
+      if(k<.85)P.forEach(p=>{if(!p.hole)return;ctx.save();ctx.globalAlpha=.25*(1-k);ctx.strokeStyle=p.col;ctx.lineCap='round';ctx.lineWidth=p.hole.lw;ctx.stroke(p.hole.limb);ctx.lineWidth=p.hole.tw;ctx.stroke(p.hole.torso);ctx.fillStyle=p.col;ctx.fill(p.hole.head);ctx.restore()});
+      txt(`${this.pose.e} ${this.pose.n}`,W/2,H*.12,Math.min(54,H*.1),'#ffd23f');
+      if(k>=1)this.judge(now);
+    }else if(this.ph==='hit'){
+      if(this.shake>now){ctx.save();ctx.translate((Math.random()-.5)*14,(Math.random()-.5)*14)}
+      ctx.save();ctx.globalAlpha=Math.max(0,.95-t/900);ctx.drawImage(this.wc,0,0,W,H);ctx.restore();
+      if(this.shake>now)ctx.restore();
+      if(t>1900){if(this.n>=this.total)return this.end();this.spawn(now,W,H)}
+    }
+    P.forEach(p=>{let l=p.score+' 🧱';if(this.ph==='hit')l=p.res==='pass'?'دخلت! ✨':p.res==='miss'?'وينك؟ 👀':'ضربت! 💥';Cam.tag(ctx,p,l,{size:22})});
+    hud(p=>`${p.score}/${this.total}`,W,14);
+    txt(`حيط ${this.n} من ${this.total}`,W/2,H-28,18,'#fff');
+  },
+  end(){const P=Cam.players;if(P.length===1){const p=P[0],b=bestRow('wallBest',p.score);finish(b.nb?'رقم قياسي جديد! 🧱':`دخلت ${p.score} من ${this.total} حيطان!`,[{c:p.col,l:'حيطان دخلتها',v:p.score},b.row])}
+    else{const w=P.slice().sort((a,b)=>b.score-a.score);finish(w.length>1&&w[0].score===w[1].score?'تعادل! 🤝':`فاز ${w[0].name}! 🏆`,ranking(p=>p.score,' 🧱'))}}
+};
+
+
+function loop(now){
+  if(!running)return;raf=requestAnimationFrame(loop);
+  const W=cv.clientWidth,H=cv.clientHeight;ctx.clearRect(0,0,W,H);Cam.drawVideo(ctx,W,H);
+  const fresh=Cam.detect(now,Game.gap||33);
+  if(phase==='calib'){if(Cam.calibrate(ctx,now,W,H,Game.hint)){phase='play';Game.begin(now,W,H)}return}
+  Game.frame(now,W,H,fresh);
+}
+async function go(){
+  err('');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err('هالمتصفح ما بيدعم الكاميرا. جرّب كروم أو سفاري.');return}
+  try{ac().resume()}catch(e){}
+  panel('load');$('#loadT').textContent='عم نفتح الكاميرا…';$('#loadS').textContent='اسمح للموقع يستعمل الكاميرا لما يسألك.';
+  try{await Cam.open(vid)}catch(e){panel('start');err('ما قدرنا نفتح الكاميرا. اسمح للموقع يستعملها (من إعدادات المتصفح) وجرّب كمان مرة.');return}
+  $('#loadT').textContent='عم نجهّز «العين الذكية»…';$('#loadS').textContent='أول مرة بياخد كم ثانية حسب سرعة النت.';
+  try{await Cam.load({masks:!!Game.masks})}catch(e){panel('start');err('ما زبط تحميل «العين الذكية». تأكد إنك متصل بالإنترنت وجرّب كمان مرة.');return}
+  begin();
+}
+function begin(){panel(null);$('#ctrl').hidden=false;fit();Cam.players=[];phase='calib';running=true;Game.reset&&Game.reset();raf=requestAnimationFrame(loop)}
+$('#goB').addEventListener('click',go);
+$('#againB').addEventListener('click',begin);
+$('#menuB').addEventListener('click',()=>{Cam.stop();Cam.det&&0;panel('start')});
+$('#quitB').addEventListener('click',()=>{if(Cam.players.length&&phase==='play')Game.end();else{running=false;cancelAnimationFrame(raf);$('#ctrl').hidden=true;Game.stop&&Game.stop();panel('start')}});
+$('#flipB').addEventListener('click',()=>Cam.flip());
+addEventListener('pagehide',()=>Cam.stop());
+}
+</script>
+</body>
+</html>

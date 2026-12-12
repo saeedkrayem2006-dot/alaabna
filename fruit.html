@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>قطّع الفواكه — ألعابنا</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="ألعابنا">
+<meta name="theme-color" content="#ffcf33">
+<meta name="description" content="قطّع الفواكه بإيدك قدّام الكاميرا! حتى ٤ لاعبين، وكل واحد إله لون، وانتبهوا من القنابل.">
+<script src="landscape.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: juicy, fast, a bit chaotic.
+IDEA: fruit ninja where your arm is the blade.
+PICTURE: camera full screen, fruit arcing up, glowing colour trails behind every hand, halves and juice flying.
+COLOUR and TYPE: fresh green #7ee081 accent, juice colours from the fruit; Lalezar numbers, Cairo text.
+*/
+:root{--acc:#7ee081;--bg:#1f5a2e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#10162e;color:#fff;font:16px/1.5 Cairo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+.home{position:fixed;top:12px;right:12px;z-index:20;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(0,0,0,.4);color:#fff;font:700 15px Cairo;text-decoration:none}
+#stage{position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+video{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+.panel{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:56px 18px 18px;text-align:center;background:radial-gradient(circle at 50% 0%,var(--bg),#10162e 70%);overflow:auto}
+.panel>:first-child{margin-top:auto}.panel>:last-child{margin-bottom:auto}
+h1{font:400 clamp(44px,13vh,96px)/1 Lalezar,Cairo;margin:0;color:var(--acc)}
+h2{font:400 clamp(26px,7vh,44px)/1.15 Lalezar,Cairo;margin:0}
+.sub{margin:0;opacity:.9;max-width:600px}
+.tips{width:min(600px,100%);display:grid;gap:4px;text-align:start;font-size:15px;background:rgba(255,255,255,.07);border-radius:16px;padding:10px 14px}
+.big{min-height:58px;width:min(480px,100%);border:0;border-radius:18px;background:var(--acc);color:#10162e;font:400 30px Lalezar,Cairo;box-shadow:0 5px 0 rgba(0,0,0,.35);cursor:pointer}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.ghost{min-height:46px;width:min(480px,100%);border-radius:16px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font:700 17px Cairo}
+.err{color:#ffd0d0;background:rgba(255,60,60,.22);border-radius:12px;padding:8px 12px;max-width:480px}
+.spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--acc);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.board{display:grid;gap:8px;width:min(480px,100%)}
+.board div{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-radius:16px;font:900 19px Cairo}
+.board span:last-child{font:400 28px/1 Lalezar,Cairo}
+.ctrl{position:fixed;bottom:14px;left:14px;z-index:15;display:flex;gap:8px}
+.ctrl button{min-height:42px;padding:0 14px;border-radius:99px;border:0;background:rgba(0,0,0,.45);color:#fff;font:700 14px Cairo}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<a class="home" href="index.html">→ ألعابنا</a>
+<div id="stage"><canvas id="cv"></canvas><video id="vid" playsinline muted></video></div>
+<div class="ctrl" id="ctrl" hidden><button id="flipB">🔄 قلب الكاميرا</button><button id="quitB">✕ وقّف</button></div>
+
+<section class="panel" id="start">
+  <h1>قطّع الفواكه 🍉</h1>
+  <p class="sub">الفواكه بتطير على الشاشة، وإنتو بتقطّعوها بإيديكم بحركة سريعة متل السيف! كل فاكهة بنقطة، والقنبلة 💣 بتخصم ٥. دقيقة وحدة، ومين بيقطّع أكثر بيربح.</p>
+  <div class="tips"><div>👥 من لاعب لـ٤ لاعبين، وكل واحد بيشوف خط إيده بلونه.</div><div>📱 حطّوا التلفون بالعرض على اشي ثابت، وارجعوا لورا لتبيّن إيديكم.</div><div>⚡ لازم الحركة تكون سريعة عشان تقطّع، الحركة البطيئة ما بتنحسب.</div>
+    <div>🎨 كل لاعب بياخد لون، والكاميرا بتلحقه حتى لو تحرّك أو طلع وفات.</div>
+  </div>
+  <button class="big" id="goB">شغّل الكاميرا ويلا!</button>
+  <p class="err" id="err" hidden></p>
+</section>
+<section class="panel" id="load" hidden>
+  <div class="spin"></div>
+  <h2 id="loadT">عم نجهّز الكاميرا…</h2>
+  <p class="sub" id="loadS">أول مرة بياخد كم ثانية.</p>
+</section>
+<section class="panel" id="end" hidden>
+  <h2 id="champ"></h2>
+  <div class="board" id="board"></div>
+  <button class="big" id="againB">كمان مرة!</button>
+  <button class="ghost" id="menuB">رجوع</button>
+</section>
+
+<script src="cam.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d'),vid=$('#vid');
+let running=false,raf=0,phase='calib';
+let actx=null;
+function ac(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();return actx}
+function beep(f,d,t,v){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=t||'triangle';o.frequency.value=f;g.gain.value=v||.07;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.stop(a.currentTime+d)}catch(e){}}
+const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ar';u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const panel=id=>['start','load','end'].forEach(p=>$('#'+p).hidden=p!==id);
+function err(m){const e=$('#err');e.textContent=m;e.hidden=!m}
+function fit(){const d=devicePixelRatio||1;cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);
+const rr=(x,y,w,h,r)=>Cam.rr(ctx,x,y,w,h,r);
+const txt=(t,x,y,s,c)=>Cam.text(ctx,t,x,y,s,c);
+/* scores along the top, one pill per player in their colour */
+function hud(vals,W,top){
+  ctx.font='400 22px Lalezar,Cairo';const items=Cam.players.map(p=>({p,t:`${p.id+1} · ${vals(p)}`}));items.forEach(i=>i.w=ctx.measureText(i.t).width+26);
+  let x=W/2+items.reduce((a,i)=>a+i.w+8,-8)/2;
+  items.forEach(i=>{x-=i.w;ctx.globalAlpha=i.p.dim?.45:1;ctx.fillStyle=i.p.col;rr(x,top||14,i.w,36,18);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i.t,x+i.w/2,(top||14)+19);x-=8;ctx.globalAlpha=1});
+}
+function finish(title,rows){
+  running=false;cancelAnimationFrame(raf);$('#ctrl').hidden=true;Game.stop&&Game.stop();panel('end');
+  $('#champ').textContent=title;
+  $('#board').innerHTML=rows.map(r=>`<div style="background:${r.c}"><span>${r.l}</span><span>${r.v}</span></div>`).join('');
+  say(title.replace(/[^؀-ۿ\s!]/g,''));
+}
+function ranking(score,unit){
+  const rows=Cam.players.slice().sort((a,b)=>score(b)-score(a));
+  return rows.map((p,i)=>({c:p.col,l:`${i+1}. لاعب ${p.id+1} (${p.name})`,v:score(p)+(unit||'')}));
+}
+function bestRow(key,val,lower){
+  let best=+(localStorage.getItem(key)||0);const nb=lower?(!best||val<best):val>best;if(nb){best=val;try{localStorage.setItem(key,val)}catch(e){}}
+  return {nb,row:{c:'rgba(255,255,255,.12)',l:'أحسن رقم إلك',v:best}};
+}
+
+/* ---------------- قطّع الفواكه ---------------- */
+const FR=[['🍉','#ff4d6d'],['🍊','#ff9f1c'],['🍎','#e63946'],['🍌','#ffe066'],['🍍','#ffd23f'],['🥝','#8bc34a'],['🍇','#9b5de5'],['🍓','#ff006e'],['🥥','#f1e3c8']];
+const ROUND=60;
+const Game={hint:'✋ قطّعوا الفواكه بإيديكم بحركة سريعة، وانتبهوا من القنابل 💣',
+  reset(){this.items=[];this.bits=[]},
+  begin(now){Cam.players.forEach(p=>{p.score=0;p.hands=[[],[]];p.combo=0});this.t0=now;this.items=[];this.bits=[];this.spawnT=now+600;this.ph='go';this.shake=0;beep(988,.2)},
+  spawn(W,H,t){
+    const g=H*1.15,r=Math.max(28,Math.min(W,H)*.065),bomb=Math.random()<Math.min(.22,.08+t/ROUND*.16);
+    const x=W*(.15+Math.random()*.7),apex=H*(.12+Math.random()*.33),vy=-Math.sqrt(2*g*(H+r-apex)),vx=(W/2-x)*(.15+Math.random()*.35);
+    const f=FR[Math.floor(Math.random()*FR.length)];
+    this.items.push({x,y:H+r,vx,vy,g,r,e:bomb?'💣':f[0],col:bomb?'#333':f[1],bomb,rot:Math.random()*6,vr:(Math.random()-.5)*4,cut:false});
+  },
+  frame(now,W,H,fresh){
+    const P=Cam.players,t=(now-this.t0)/1000,dt=Math.min(.05,(now-(this.last||now))/1000);this.last=now;
+    // hands: index fingers, else wrists
+    if(fresh)P.forEach(p=>{[[19,15],[20,16]].forEach((ks,i)=>{const q=Cam.pt(p,ks[0])||Cam.pt(p,ks[1]);const tr=p.hands[i];if(q){tr.push({x:q.x,y:q.y,t:now});while(tr.length>8)tr.shift()}else tr.length=0})});
+    // spawning
+    if(this.ph==='go'&&now>this.spawnT&&t<ROUND){const n=Math.random()<Math.min(.5,t/ROUND)?2+Math.floor(Math.random()*2):1;for(let i=0;i<n;i++)this.spawn(W,H,t);this.spawnT=now+Math.max(450,1300-t*14)}
+    // move fruit
+    this.items.forEach(f=>{f.vy+=f.g*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=f.vr*dt});
+    // slicing: a fast hand stroke that passes through the fruit
+    if(fresh&&this.ph==='go')P.forEach(p=>{if(!Cam.visible(p,now,300))return;p.hands.forEach(tr=>{
+      if(tr.length<2)return;const a=tr[tr.length-2],b=tr[tr.length-1],len=Math.hypot(b.x-a.x,b.y-a.y),sp=len/Math.max(.016,(b.t-a.t)/1000);
+      if(sp<Math.min(W,H)*.9)return;
+      this.items.forEach(f=>{if(f.cut)return;const d=segDist(f.x,f.y,a.x,a.y,b.x,b.y);if(d<f.r*1.1)this.slice(f,p,Math.atan2(b.y-a.y,b.x-a.x),now)});
+    })});
+    this.items=this.items.filter(f=>!f.cut&&f.y<H+f.r*2);
+    this.bits.forEach(b=>{b.vy+=H*1.2*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=b.vr*dt;b.life-=dt});
+    this.bits=this.bits.filter(b=>b.life>0&&b.y<H+80);
+    // draw
+    if(this.shake>now){ctx.save();ctx.translate((Math.random()-.5)*16,(Math.random()-.5)*16)}
+    this.bits.forEach(b=>{ctx.save();ctx.globalAlpha=Math.min(1,b.life*2);ctx.translate(b.x,b.y);ctx.rotate(b.rot);
+      if(b.half!=null){ctx.beginPath();ctx.rect(b.half?0:-b.r*1.4,-b.r*1.4,b.r*1.4,b.r*2.8);ctx.clip();ctx.font=`${b.r*2}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.e,0,0)}
+      else if(b.txt){ctx.rotate(-b.rot);ctx.font=`400 ${b.r}px Lalezar,Cairo`;ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#10162e';ctx.strokeText(b.txt,0,0);ctx.fillStyle=b.col;ctx.fillText(b.txt,0,0)}
+      else{ctx.fillStyle=b.col;ctx.beginPath();ctx.arc(0,0,b.r,0,7);ctx.fill()}
+      ctx.restore()});
+    this.items.forEach(f=>{ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.font=`${f.r*2}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+      if(f.bomb){ctx.shadowColor='#ff3b3b';ctx.shadowBlur=18+Math.sin(now/80)*8}ctx.fillText(f.e,0,0);ctx.restore()});
+    if(this.shake>now)ctx.restore();
+    // blades: each player's hand trail in their colour
+    P.forEach(p=>p.hands.forEach(tr=>{if(tr.length<2||now-tr[tr.length-1].t>250)return;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+      for(let i=1;i<tr.length;i++){ctx.strokeStyle=p.col;ctx.globalAlpha=i/tr.length;ctx.lineWidth=4+i*2.2;ctx.beginPath();ctx.moveTo(tr[i-1].x,tr[i-1].y);ctx.lineTo(tr[i].x,tr[i].y);ctx.stroke()}
+      const e=tr[tr.length-1];ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e.x,e.y,7,0,7);ctx.fill();ctx.strokeStyle=p.col;ctx.lineWidth=4;ctx.stroke();ctx.restore()}));
+    P.forEach(p=>Cam.tag(ctx,p,String(p.score),{size:22}));
+    hud(p=>p.score,W,14);
+    const left=Math.max(0,Math.ceil(ROUND-t));
+    txt(String(left),W/2,H-34,Math.min(44,H*.08),left<=10?'#ff8a7a':'#fff');
+    if(t>ROUND&&!this.items.some(f=>!f.bomb))this.end();
+    else if(t>ROUND+3)this.end();
+  },
+  slice(f,p,ang,now){
+    f.cut=true;
+    if(f.bomb){p.score=Math.max(0,p.score-5);this.shake=now+350;beep(90,.5,'sawtooth',.15);
+      for(let i=0;i<18;i++){const a=Math.random()*6.3,s=200+Math.random()*400;this.bits.push({x:f.x,y:f.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-200,r:6+Math.random()*8,col:i%2?'#ff8a1a':'#ffd23f',rot:0,vr:0,life:.8})}
+      this.bits.push({x:f.x,y:f.y-20,vx:0,vy:-120,r:46,txt:'-5 💥',col:'#ff5a4e',rot:0,vr:0,life:1.1});return}
+    p.score++;beep(700+Math.random()*300,.06,'square',.05);
+    const nx=-Math.sin(ang),ny=Math.cos(ang),s=180;
+    [0,1].forEach(h=>this.bits.push({x:f.x,y:f.y,vx:f.vx*.4+nx*s*(h?1:-1),vy:f.vy*.3+ny*s*(h?1:-1),r:f.r,e:f.e,half:h,rot:ang+Math.PI/2,vr:(h?1:-1)*3,life:1.4}));
+    for(let i=0;i<10;i++){const a=Math.random()*6.3,sp=120+Math.random()*260;this.bits.push({x:f.x,y:f.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:3+Math.random()*5,col:f.col,rot:0,vr:0,life:.6})}
+    this.bits.push({x:f.x,y:f.y-f.r,vx:0,vy:-140,r:34,txt:'+1',col:p.col,rot:0,vr:0,life:.8});
+  },
+  end(){const P=Cam.players;if(P.length===1){const p=P[0],b=bestRow('fruitBest',p.score);finish(b.nb?'رقم قياسي جديد! 🍉':`قطّعت ${p.score} فاكهة!`,[{c:p.col,l:'فواكه',v:p.score},b.row])}
+    else{const w=P.slice().sort((a,b)=>b.score-a.score);finish(w.length>1&&w[0].score===w[1].score?'تعادل! 🤝':`فاز ${w[0].name}! 🏆`,ranking(p=>p.score,' 🍉'))}}
+};
+function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy))}
+
+
+function loop(now){
+  if(!running)return;raf=requestAnimationFrame(loop);
+  const W=cv.clientWidth,H=cv.clientHeight;ctx.clearRect(0,0,W,H);Cam.drawVideo(ctx,W,H);
+  const fresh=Cam.detect(now,Game.gap||33);
+  if(phase==='calib'){if(Cam.calibrate(ctx,now,W,H,Game.hint)){phase='play';Game.begin(now,W,H)}return}
+  Game.frame(now,W,H,fresh);
+}
+async function go(){
+  err('');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err('هالمتصفح ما بيدعم الكاميرا. جرّب كروم أو سفاري.');return}
+  try{ac().resume()}catch(e){}
+  panel('load');$('#loadT').textContent='عم نفتح الكاميرا…';$('#loadS').textContent='اسمح للموقع يستعمل الكاميرا لما يسألك.';
+  try{await Cam.open(vid)}catch(e){panel('start');err('ما قدرنا نفتح الكاميرا. اسمح للموقع يستعملها (من إعدادات المتصفح) وجرّب كمان مرة.');return}
+  $('#loadT').textContent='عم نجهّز «العين الذكية»…';$('#loadS').textContent='أول مرة بياخد كم ثانية حسب سرعة النت.';
+  try{await Cam.load({masks:!!Game.masks})}catch(e){panel('start');err('ما زبط تحميل «العين الذكية». تأكد إنك متصل بالإنترنت وجرّب كمان مرة.');return}
+  begin();
+}
+function begin(){panel(null);$('#ctrl').hidden=false;fit();Cam.players=[];phase='calib';running=true;Game.reset&&Game.reset();raf=requestAnimationFrame(loop)}
+$('#goB').addEventListener('click',go);
+$('#againB').addEventListener('click',begin);
+$('#menuB').addEventListener('click',()=>{Cam.stop();Cam.det&&0;panel('start')});
+$('#quitB').addEventListener('click',()=>{if(Cam.players.length&&phase==='play')Game.end();else{running=false;cancelAnimationFrame(raf);$('#ctrl').hidden=true;Game.stop&&Game.stop();panel('start')}});
+$('#flipB').addEventListener('click',()=>Cam.flip());
+addEventListener('pagehide',()=>Cam.stop());
+}
+</script>
+</body>
+</html>
