@@ -33,10 +33,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0b0f0a;color:#fff;fon
 .flash{position:fixed;inset:0;background:rgba(180,0,0,.5);opacity:0;pointer-events:none}
 .flash.go{animation:fl .45s}
 @keyframes fl{0%{opacity:1}100%{opacity:0}}
-.gun{position:fixed;right:-4vw;bottom:-3vh;width:min(52vw,560px);pointer-events:none;transform:rotate(-8deg);transform-origin:100% 100%;transition:transform .07s;z-index:3}
-.gun img{width:100%;display:block;transform:scaleX(-1);mix-blend-mode:multiply;filter:brightness(.9) contrast(1.15) drop-shadow(0 10px 12px rgba(0,0,0,.6))}
-.gun.png img{mix-blend-mode:normal}
-.gun.kick{transform:rotate(-5deg) translate(10px,16px)}
+.gun{position:fixed;right:15vw;bottom:-4vh;width:min(36vw,340px);pointer-events:none;transform:rotate(14deg);transform-origin:80% 100%;transition:transform .07s;z-index:3}
+.gun img{width:100%;display:block;filter:brightness(.85) contrast(1.1) drop-shadow(0 10px 14px rgba(0,0,0,.7))}
+.gun img:not([src^="data:"]){visibility:hidden}
+.gun.kick{transform:rotate(18deg) translate(14px,14px)}
 .gun.aim{opacity:.18}
 .muz{position:fixed;left:50%;top:50%;width:160px;height:160px;transform:translate(-30%,-10%);pointer-events:none;background:radial-gradient(circle,rgba(255,230,140,.95),rgba(255,140,0,.5) 30%,transparent 62%);opacity:0;z-index:4}
 .muz.go{animation:fl .09s}
@@ -77,7 +77,7 @@ h1{font:400 clamp(44px,10vw,76px)/1 Lalezar,Cairo;margin:0;color:var(--rot);text
 .credit a{color:#ccc}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;text-align:right}
 .wp{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);border-radius:16px;padding:8px;display:grid;gap:4px}
-.wp .im{height:64px;background:#ddd;border-radius:10px;display:grid;place-items:center;overflow:hidden}
+.wp .im{height:64px;background:#2a2a2a;border-radius:10px;display:grid;place-items:center;overflow:hidden}
 .wp .im img{max-width:95%;max-height:60px}
 .wp b{font-size:15px}
 .wp small{opacity:.8;font-size:12px}
@@ -111,7 +111,7 @@ h1{font:400 clamp(44px,10vw,76px)/1 Lalezar,Cairo;margin:0;color:var(--rot);text
     <button class="cbtn" id="shopB">🛒<small>المتجر</small></button>
   </div>
   <div class="rc">
-    <button class="cbtn" id="wB">🔫<small></small></button>
+    <button class="cbtn" id="wB">🔄<small></small></button>
     <button class="cbtn" id="relB">↻<small>تعبئة</small></button>
     <button class="fire" id="fire">طخ</button>
   </div>
@@ -153,7 +153,7 @@ const W=[
  {id:'glock',n:'غلوك ١٧',d:25,m:15,i:240,r:1300,c:0,img:IMG('b/b1/Glock_17_%286825676904%29_%D0%B1%D0%B5%D0%B7_%D1%84%D0%BE%D0%BD%D0%B0.jpg'),t:'مسدس، معك من الأول'},
  {id:'uzi',n:'عوزي',d:18,m:32,i:85,r:1800,c:250,a:1,img:IMG('5/58/Uzi_of_the_israeli_armed_forces.jpg'),t:'رشاش صغير سريع'},
  {id:'shot',n:'شوزن موسبرغ',d:24,p:6,m:6,i:850,r:2400,c:400,img:IMG('d/dd/PEO_Mossberg_590A1.jpg'),t:'مدمّر من قريب'},
- {id:'ak',n:'كلاشنكوف AK-47',d:42,m:30,i:120,r:2200,c:700,a:1,img:IMG('6/65/AK-47_type_II_noBG.png',1),t:'قوي وأوتوماتيك'},
+ {id:'ak',n:'كلاشنكوف AK-47',d:42,m:30,i:120,r:2200,c:700,a:1,flip:1,img:IMG('6/65/AK-47_type_II_noBG.png',1),t:'قوي وأوتوماتيك'},
  {id:'p90',n:'P90',d:32,m:50,i:70,r:2500,c:1000,a:1,img:IMG('b/b0/P90_Official_No_Bg.png',1),t:'٥٠ طلقة وأسرع إشي'},
  {id:'bar',n:'قنّاص باريت',d:260,m:5,i:1300,r:3000,c:1500,z:2.6,pierce:1,img:IMG('5/5a/Barrett-M82A1-Independence-Day-2017-IZE-048-white.jpg'),t:'بيخرق كل اللي بطريقه'}];
 const WT={walk:{hp:100,sp:.85,dmg:10,c:15,w:1,col:'#6d7f4f'},run:{hp:60,sp:1.9,dmg:8,c:20,w:.8,col:'#9aa07a'},brute:{hp:380,sp:.6,dmg:22,c:55,w:1.45,col:'#5a6b3d'},boss:{hp:1600,sp:.7,dmg:35,c:300,w:1.9,col:'#4b5a33'}};
@@ -190,12 +190,22 @@ function groan(z){try{au();const rel=wrap(z.az-yaw),dur=.9+Math.random()*.5,o=ac
 
 /* ---------- game state ---------- */
 let S=null,best=0;try{best=+localStorage.getItem('zombieBest')||0}catch(e){}
-const imgs={};W.forEach(w=>{const i=new Image();i.crossOrigin='anonymous';i.src=w.img.src;imgs[w.id]=i});
+// cut the white photo background out, and turn every gun so its barrel points to the middle of the screen
+function cutout(w){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{try{const c=document.createElement('canvas'),W2=c.width=i.naturalWidth,H2=c.height=i.naturalHeight,x=c.getContext('2d');x.drawImage(i,0,0);
+  const im=x.getImageData(0,0,W2,H2),d=im.data,seen=new Uint8Array(W2*H2),st=[];const bg=p=>{const k=p*4;return d[k+3]<20||(Math.min(d[k],d[k+1],d[k+2])>200&&Math.max(d[k],d[k+1],d[k+2])-Math.min(d[k],d[k+1],d[k+2])<30)};
+  for(let X=0;X<W2;X++){st.push(X,(H2-1)*W2+X)}for(let Y=0;Y<H2;Y++){st.push(Y*W2,Y*W2+W2-1)}
+  while(st.length){const p=st.pop();if(seen[p]||!bg(p))continue;seen[p]=1;d[p*4+3]=0;const X=p%W2;if(X>0)st.push(p-1);if(X<W2-1)st.push(p+1);if(p>=W2)st.push(p-W2);if(p<W2*(H2-1))st.push(p+W2)}
+  let x0=W2,x1=0,y0=H2,y1=0;for(let p=0;p<W2*H2;p++)if(d[p*4+3]>40){const X=p%W2,Y=(p/W2)|0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
+  // the grip and stock hang low at the back of the gun: find which side that is
+  let L=0,R=0;const yb=y0+(y1-y0)*.6,mx=(x0+x1)/2;for(let Y=yb|0;Y<=y1;Y++)for(let X=x0;X<=x1;X++)if(d[(Y*W2+X)*4+3]>40){X<mx?L++:R++}
+  x.putImageData(im,0,0);const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;const ox=o.getContext('2d');if((L>R)!==!!w.flip){ox.translate(o.width,0);ox.scale(-1,1)}
+  ox.drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);w.cut=o.toDataURL('image/png');if(S&&S.w===w.id)setGun()}catch(e){w.cut=w.img.src}};i.onerror=()=>{w.cut=w.img.src};i.src=w.img.src}
+W.forEach(cutout);
 function newGame(){S={hp:100,mx:100,coins:0,kills:0,wave:0,own:['glock'],w:'glock',ammo:{},reload:0,next:0,z:[],parts:[],queue:[],spawnAt:0,breakTill:0,run:true,paused:false,hold:false,aim:false,t0:performance.now(),lastHit:0};startWave()}
 function startWave(){S.wave++;const n=4+S.wave*2,q=[];for(let i=0;i<n;i++){const r=Math.random();q.push(S.wave>=3&&r<.25?'run':S.wave>=4&&r>.88?'brute':'walk')}
   if(S.wave%5===0)q.push('boss');S.queue=q;S.spawnAt=performance.now()+1500;bigMsg(S.wave%5===0?`الموجة ${AR(S.wave)} 👹 زومبي ضخم!`:`الموجة ${AR(S.wave)}`,2200);tone(110,.6,'sawtooth',.08)}
 function spawn(type){const T=WT[type],sc=1+(S.wave-1)*.06;const az=yaw+(Math.random()<.55?(Math.random()*120-60):(Math.random()*360-180));
-  S.z.push({t:type,az,d:10+Math.random()*7,hp:T.hp*sc,mx:T.hp*sc,sp:T.sp*(1+Math.min(.5,S.wave*.03)),ph:Math.random()*6,hitT:0,atk:0,dieT:0,gro:performance.now()+Math.random()*3000,sway:Math.random()*2-1,shirt:['#5b4b3a','#3d4a5c','#6b2f2f','#4a4a4a','#7a6a4a'][Math.floor(Math.random()*5)]})}
+  S.z.push({t:type,az,d:7+Math.random()*5,hp:T.hp*sc,mx:T.hp*sc,sp:T.sp*(1+Math.min(.5,S.wave*.03)),ph:Math.random()*6,hitT:0,atk:0,dieT:0,gro:performance.now()+Math.random()*3000,sway:Math.random()*2-1,shirt:['#5b4b3a','#3d4a5c','#6b2f2f','#4a4a4a','#7a6a4a'][Math.floor(Math.random()*5)]})}
 let bmT;function bigMsg(s,ms){$('#bmsg').textContent=s;clearTimeout(bmT);bmT=setTimeout(()=>$('#bmsg').textContent='',ms)}
 let mT;function say(s,ms=1200){$('#msg').textContent=s;clearTimeout(mT);mT=setTimeout(()=>$('#msg').textContent='',ms)}
 const wp=()=>W.find(w=>w.id===S.w);
@@ -214,7 +224,7 @@ function hurtZ(z,d,hs,b){z.hp-=d;z.hitT=performance.now();z.d+=.15;const n=hs?14
   S.parts.push({x:Wd/2,y:Ht/2-30,txt:AR(d),hs,vy:-80,vx:0,l:.8});tone(hs?1300:900,.05,'square',.04);
   if(z.hp<=0&&!z.dieT){z.dieT=performance.now();S.kills++;const c=WT[z.t].c+(hs?5:0);S.coins+=c;S.parts.push({x:b.x,y:b.top,txt:'+'+AR(c)+'💰',vy:-50,vx:0,l:1.2,gold:1});if(hs)say('🎯 ضربة عالراس!',900);if(z.t==='boss')bigMsg('👹 قتلت الضخم!',1800)}}
 function reloadW(){const w=wp(),t=performance.now();if(S.reload>t||(S.ammo[w.id]??w.m)>=w.m)return;S.reload=t+w.r;tone(300,.1,'triangle',.05);say('↻ تعبئة…',w.r);setTimeout(()=>{if(!S)return;S.ammo[w.id]=w.m;tone(650,.08,'triangle',.06);hudUI()},w.r);hudUI()}
-function setGun(){const w=wp(),g=$('#gun'),im=$('#gunImg');if(im.dataset.id!==w.id){im.src=w.img.src;im.dataset.id=w.id}g.classList.toggle('png',!!w.img.png);g.classList.toggle('aim',S.aim);$('#vid').style.transform=S.aim?`scale(${w.z||1.6})`:''}
+function setGun(){const w=wp(),g=$('#gun'),im=$('#gunImg'),src=w.cut||'';if(src&&im.dataset.src!==src){im.src=src;im.dataset.src=src}if(!src)im.removeAttribute('src');g.classList.toggle('aim',S.aim);$('#vid').style.transform=S.aim?`scale(${w.z||1.6})`:''}
 
 /* ---------- loop ---------- */
 let last=0;
@@ -273,7 +283,7 @@ function draw(now){ctx.clearRect(0,0,Wd,Ht);if(!S)return;
   zs.forEach(({z,b})=>{if(!b)return;if(b.x<-b.w||b.x>Wd+b.w)return;drawZombie(z,b,now);if(!z.dieT&&Wd/2>b.x-b.w/2&&Wd/2<b.x+b.w/2&&Ht/2>b.top&&Ht/2<b.foot)aimed=true});
   $('#cross').classList.toggle('on',aimed);
   // arrows to zombies outside the screen
-  S.z.forEach(z=>{if(z.dieT)return;const rel=wrap(z.az-yaw);if(Math.abs(rel)<HF/2-2)return;const L=rel<0,x=L?26:Wd-26,y=Ht/2+(z.d<4?0:Math.sin(z.ph)*4),near=z.d<5;
+  S.z.forEach(z=>{if(z.dieT)return;const rel=wrap(z.az-yaw);if(Math.abs(rel)<HF/2-2)return;const L=rel<0,x=L?66:Wd-66,y=Ht/2+(z.d<4?0:Math.sin(z.ph)*4),near=z.d<5;
     ctx.save();ctx.translate(x,y);if(!L)ctx.scale(-1,1);ctx.fillStyle=near?'rgba(255,40,40,.95)':'rgba(255,90,90,.6)';ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(8,-14);ctx.lineTo(8,14);ctx.closePath();ctx.fill();ctx.restore();
     ctx.fillStyle='#fff';ctx.font='700 12px Cairo';ctx.textAlign='center';ctx.fillText(AR(z.d)+'م',x,y+28)});
   // blood and numbers
@@ -285,14 +295,14 @@ function hudUI(){if(!S)return;const w=wp(),a=S.ammo[w.id]??w.m,r=S.reload>perfor
   $('#hpi').style.height=Math.max(0,S.hp/S.mx*100)+'%';$('#hpt').textContent=AR(Math.max(0,S.hp));$('#hp').classList.toggle('low',S.hp<35);$('#vig').classList.toggle('low',S.hp<35);
   $('#ammo').textContent=r?'↻':AR(a);$('#ami').style.height=(r?0:a/w.m*100)+'%';
   $('#wave').textContent='🌊 '+AR(S.wave);$('#left').textContent='🧟 '+AR(S.queue.length+S.z.filter(z=>!z.dieT).length);$('#kills').textContent='💀 '+AR(S.kills);$('#coins').textContent='💰 '+AR(S.coins);
-  $('#wB').innerHTML='🔫<small>'+w.n.split(' ')[0]+(S.own.length>1?' ⇄':'')+'</small>';$('#medP').textContent='💰٨٠';$('#medB').disabled=S.coins<80||S.hp>=S.mx;$('#aimB').setAttribute('aria-pressed',S.aim);setGun()}
+  $('#wB').innerHTML='🔄<small>'+w.n.split(' ')[0]+(S.own.length>1?' ⇄':'')+'</small>';$('#medP').textContent='💰٨٠';$('#medB').disabled=S.coins<80||S.hp>=S.mx;$('#aimB').setAttribute('aria-pressed',S.aim);setGun()}
 function gameOver(){S.run=false;S.hold=false;const sc=S.kills*10+S.wave*50,nb=sc>best;if(nb){best=sc;try{localStorage.setItem('zombieBest',best)}catch(e){}}
   tone(80,1,'sawtooth',.1);$('#hud').hidden=true;$('#ot').textContent=nb?'رقم قياسي! 🏆 بس الزومبي أكلوك':'الزومبي أكلوك! 💀';
   $('#ost').innerHTML=`<span>🌊 الموجة ${AR(S.wave)}</span><span>💀 ${AR(S.kills)} زومبي</span><span>⭐ ${AR(sc)} نقطة</span>`;$('#ob').textContent='أحسن نتيجة إلك: '+AR(best)+' نقطة';$('#over').hidden=false}
 
 /* ---------- shop ---------- */
 function shopUI(){$('#shopC').textContent='معك 💰 '+AR(S.coins);
-  $('#shopL').innerHTML=W.map(w=>{const own=S.own.includes(w.id);return `<div class="wp ${own?'own':''}"><div class="im"><img src="${w.img.src}" alt="${w.n}"></div><b>${w.n}</b><small>ضربة ${AR(w.p?w.d*w.p:w.d)} · مخزن ${AR(w.m)} · ${w.t}</small><button data-w="${w.id}" ${own?(S.w===w.id?'disabled':''):(S.coins<w.c?'disabled':'')}>${own?(S.w===w.id?'معك هلأ ✔':'استعمله'):'💰 '+AR(w.c)}</button></div>`}).join('')
+  $('#shopL').innerHTML=W.map(w=>{const own=S.own.includes(w.id);return `<div class="wp ${own?'own':''}"><div class="im"><img src="${w.cut||w.img.src}" alt="${w.n}"></div><b>${w.n}</b><small>ضربة ${AR(w.p?w.d*w.p:w.d)} · مخزن ${AR(w.m)} · ${w.t}</small><button data-w="${w.id}" ${own?(S.w===w.id?'disabled':''):(S.coins<w.c?'disabled':'')}>${own?(S.w===w.id?'معك هلأ ✔':'استعمله'):'💰 '+AR(w.c)}</button></div>`}).join('')
    +`<div class="wp"><div class="im" style="font-size:44px">❤️‍🔥</div><b>طوّر دمّك</b><small>+٢٥ لأقصى دم (لحد ٢٠٠)</small><button data-x="armor" ${S.coins<150||S.mx>=200?'disabled':''}>💰 ${AR(150)}</button></div>`;
   $('#cred').innerHTML='صور الأسلحة من ويكيميديا كومنز: '+W.map(w=>`<a href="${w.img.page}" target="_blank" rel="noopener">${w.n}</a>`).join(' · ')}
 $('#shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
