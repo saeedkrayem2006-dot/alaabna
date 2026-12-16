@@ -56,7 +56,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0b0f0a;color:#fff;fon
 .top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .chip{background:rgba(70,0,0,.55);border-radius:10px;padding:2px 10px;font:400 18px Lalezar,Cairo;white-space:nowrap;text-shadow:0 1px 2px #000}
 .tl{position:absolute;top:calc(10px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));display:flex;align-items:center;gap:8px}
-.pause{width:52px;height:52px;border-radius:50%;border:4px solid #fff;background:rgba(110,8,12,.8);color:#fff;font:900 18px Cairo;box-shadow:0 2px 6px rgba(0,0,0,.5);cursor:pointer;padding:0}
+.pause{width:42px;height:42px;border-radius:50%;border:3px solid rgba(255,255,255,.75);background:rgba(110,8,12,.45);color:#fff;font:900 18px Cairo;box-shadow:0 2px 6px rgba(0,0,0,.5);cursor:pointer;padding:0}
 .timer{background:rgba(90,0,0,.7);border-radius:8px;padding:2px 12px;font:400 26px Lalezar,Cairo;letter-spacing:1px}
 .vbar{position:absolute;top:30%;bottom:38%;width:16px;border-radius:9px;background:rgba(255,255,255,.28);box-shadow:0 0 0 3px rgba(70,0,0,.6);overflow:hidden}
 .vbar i{position:absolute;left:0;right:0;bottom:0;transition:height .2s;border-radius:9px}
@@ -66,23 +66,23 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0b0f0a;color:#fff;fon
 .vlab{position:absolute;top:calc(30% - 36px);font:400 28px Lalezar,Cairo;text-shadow:0 2px 4px #000;line-height:1}
 .vlab small{font-size:17px;opacity:.9}
 .hpl{left:calc(14px + env(safe-area-inset-left))}.aml{right:calc(14px + env(safe-area-inset-right))}
-.cbtn{position:absolute;width:62px;height:62px;border-radius:50%;border:4px solid #fff;background:rgba(110,8,12,.78);color:#fff;font-size:26px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-.cbtn small{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font:700 11px Cairo;white-space:nowrap;text-shadow:0 1px 2px #000}
-.cbtn b{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:50%;background:#fff;color:#111;font:900 15px Cairo;display:grid;place-items:center;box-shadow:0 1px 3px #000}
+.cbtn{position:absolute;width:48px;height:48px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(110,8,12,.42);color:#fff;font-size:20px;opacity:.85;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.cbtn small{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font:700 10px Cairo;white-space:nowrap;text-shadow:0 1px 2px #000}
+.cbtn b{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:50%;background:#fff;color:#111;font:900 12px Cairo;display:grid;place-items:center;box-shadow:0 1px 3px #000}
 .cbtn[aria-pressed=true]{background:rgba(255,190,40,.7)}
-.cbtn:disabled{opacity:.45}
+.cbtn:disabled{opacity:.35}
 .cbtn:active{transform:scale(.94)}
-.big2{width:96px;height:96px;font:400 26px Lalezar,Cairo}
+.big2{width:68px;height:68px;font:400 20px Lalezar,Cairo}
 .wbtn img{max-width:78%;max-height:60%}
-.fire{position:absolute;width:112px;height:112px;border-radius:50%;border:5px solid #fff;background:rgba(110,8,12,.8);color:#fff;font:400 30px Lalezar,Cairo;touch-action:none;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.55)}
+.fire{position:absolute;width:118px;height:118px;border-radius:50%;border:4px solid rgba(255,255,255,.85);background:rgba(110,8,12,.55);color:#fff;font:400 30px Lalezar,Cairo;touch-action:none;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.55)}
 .fire:active{background:rgba(220,30,30,.9);transform:scale(.95)}
-#aimB{left:calc(34px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}
-#shopB{left:calc(50px + env(safe-area-inset-left));bottom:calc(150px + env(safe-area-inset-bottom))}
-#grenB{left:calc(150px + env(safe-area-inset-left));bottom:calc(108px + env(safe-area-inset-bottom))}
-#medB{left:calc(156px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom))}
+#aimB{left:calc(30px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}
+#shopB{left:calc(52px + env(safe-area-inset-left));bottom:calc(118px + env(safe-area-inset-bottom))}
+#grenB{left:calc(124px + env(safe-area-inset-left));bottom:calc(86px + env(safe-area-inset-bottom))}
+#medB{left:calc(124px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom))}
 #fire{right:calc(56px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}
-#wB{right:calc(66px + env(safe-area-inset-right));bottom:calc(160px + env(safe-area-inset-bottom))}
-#relB{right:calc(186px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom))}
+#wB{right:calc(76px + env(safe-area-inset-right));bottom:calc(158px + env(safe-area-inset-bottom))}
+#relB{right:calc(186px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom))}
 .boom{position:fixed;left:50%;top:50%;width:70vmin;height:70vmin;transform:translate(-50%,-50%) scale(.2);border-radius:50%;background:radial-gradient(circle,#fff6c0,#ffb02e 30%,#ff4b14 55%,rgba(80,20,0,.6) 70%,transparent 72%);opacity:0;pointer-events:none;z-index:4}
 .boom.go{animation:boom .6s ease-out}
 @keyframes boom{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
@@ -125,14 +125,14 @@ h1{font:400 clamp(44px,10vw,76px)/1 Lalezar,Cairo;margin:0;color:var(--rot);text
   <div class="top">
     <span class="chip" id="wave">🌊 ١</span><span class="chip" id="left">🧟 ٠</span><span class="chip" id="kills">💀 ٠</span><span class="chip" id="coins">💰 ٠</span>
   </div>
-  <div class="vlab hpl" id="hpt">100</div><div class="vbar hpbar" id="hp"><i id="hpi"></i></div>
+  <div class="vlab hpl" id="hpt">500</div><div class="vbar hpbar" id="hp"><i id="hpi"></i></div>
   <div class="vlab aml" id="ammo"></div><div class="vbar ambar"><i id="ami"></i></div>
   <div class="msg" id="msg"></div>
   <div class="big-msg" id="bmsg"></div>
   <button class="cbtn big2" id="aimB">AIM</button>
   <button class="cbtn" id="shopB">🛒<small>المتجر</small></button>
   <button class="cbtn" id="grenB">💣<b id="grenN">٢</b><small>قنبلة</small></button>
-  <button class="cbtn" id="medB">🩹<b id="medN">١</b><small>+٥٠ دم</small></button>
+  <button class="cbtn" id="medB">🩹<b id="medN">١</b><small>+١٥٠ دم</small></button>
   <button class="cbtn big2 wbtn" id="wB"></button>
   <button class="cbtn" id="relB">↻<small>تعبئة</small></button>
   <button class="fire" id="fire">FIRE</button>
@@ -225,7 +225,7 @@ function placeGun(id){const g=document.getElementById('gun'),im=document.getElem
     im.style.height=h+'px';im.style.left=L+'px';im.style.top=T+'px';fl.style.width=(w*.3)+'px';fl.style.left=tx+'px';fl.style.top=ty+'px'};if(im.complete&&im.naturalWidth)set();im.onload=set}
 addEventListener('resize',()=>{try{placeGun(window.__gunId)}catch(e){}});
 
-function newGame(){S={hp:100,mx:100,coins:0,gren:2,med:1,tm:0,kills:0,wave:0,own:['glock'],w:'glock',ammo:{},reload:0,next:0,z:[],parts:[],queue:[],spawnAt:0,breakTill:0,run:true,paused:false,hold:false,aim:false,t0:performance.now(),lastHit:0};startWave()}
+function newGame(){S={hp:500,mx:500,coins:0,gren:2,med:1,tm:0,kills:0,wave:0,own:['glock'],w:'glock',ammo:{},reload:0,next:0,z:[],parts:[],queue:[],spawnAt:0,breakTill:0,run:true,paused:false,hold:false,aim:false,t0:performance.now(),lastHit:0};startWave()}
 function startWave(){S.wave++;const n=4+S.wave*2,q=[];for(let i=0;i<n;i++){const r=Math.random();q.push(S.wave>=3&&r<.25?'run':S.wave>=4&&r>.88?'brute':'walk')}
   if(S.wave%5===0)q.push('boss');S.queue=q;S.spawnAt=performance.now()+1500;bigMsg(S.wave%5===0?`الموجة ${AR(S.wave)} 👹 زومبي ضخم!`:`الموجة ${AR(S.wave)}`,2200);tone(110,.6,'sawtooth',.08)}
 function spawn(type){const T=WT[type],sc=1+(S.wave-1)*.06;const az=yaw+(Math.random()<.55?(Math.random()*120-60):(Math.random()*360-180));
@@ -316,7 +316,7 @@ function draw(now){ctx.clearRect(0,0,Wd,Ht);if(!S)return;
     else{ctx.fillStyle='#8a0a12';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1});
   S.parts=S.parts.filter(p=>p.l>0)}
 function hudUI(){if(!S)return;const w=wp(),a=S.ammo[w.id]??w.m,r=S.reload>performance.now();
-  $('#hpi').style.height=Math.max(0,S.hp/S.mx*100)+'%';$('#hp').classList.toggle('low',S.hp<35);$('#vig').classList.toggle('low',S.hp<35);
+  $('#hpi').style.height=Math.max(0,S.hp/S.mx*100)+'%';$('#hp').classList.toggle('low',S.hp<S.mx*.3);$('#vig').classList.toggle('low',S.hp<S.mx*.3);
   $('#ammo').innerHTML=r?'↻':a+'<small>/'+w.m+'</small>';$('#hpt').textContent=Math.max(0,Math.round(S.hp));const sec=S.tm|0;$('#timer').textContent=String(sec/60|0).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');$('#ami').style.height=(r?0:a/w.m*100)+'%';
   $('#wave').textContent='🌊 '+AR(S.wave);$('#left').textContent='🧟 '+AR(S.queue.length+S.z.filter(z=>!z.dieT).length);$('#kills').textContent='💀 '+AR(S.kills);$('#coins').textContent='💰 '+AR(S.coins);
   const wk=w.id+!!w.cut+S.own.length;if($('#wB').dataset.k!==wk){$('#wB').innerHTML=(w.cut?'<img alt="" src="'+w.cut+'">':'🔫')+'<small>'+w.n.split(' ')[0]+(S.own.length>1?' ⇄':'')+'</small>';$('#wB').dataset.k=wk}$('#grenN').textContent=AR(S.gren);$('#medN').textContent=AR(S.med);$('#grenB').disabled=!S.gren;$('#medB').disabled=!S.med||S.hp>=S.mx;$('#aimB').setAttribute('aria-pressed',S.aim);setGun()}
@@ -328,14 +328,14 @@ function gameOver(){S.run=false;S.hold=false;const sc=S.kills*10+S.wave*50,nb=sc
 function shopUI(){$('#shopC').textContent='معك 💰 '+AR(S.coins);
   $('#shopL').innerHTML=W.map(w=>{const own=S.own.includes(w.id);return `<div class="wp ${own?'own':''}"><div class="im"><img src="${w.cut}" alt="${w.n}"></div><b>${w.n}</b><small>ضربة ${AR(w.p?w.d*w.p:w.d)} · مخزن ${AR(w.m)} · ${w.t}</small><button data-w="${w.id}" ${own?(S.w===w.id?'disabled':''):(S.coins<w.c?'disabled':'')}>${own?(S.w===w.id?'معك هلأ ✔':'استعمله'):'💰 '+AR(w.c)}</button></div>`}).join('')
    +`<div class="wp"><div class="im" style="font-size:44px">💣</div><b>قنبلة</b><small>بتفجّر الزومبي اللي قدّامك · معك ${AR(S.gren)}</small><button data-x="gren" ${S.coins<100?'disabled':''}>💰 ${AR(100)}</button></div>`
-   +`<div class="wp"><div class="im" style="font-size:44px">🩹</div><b>علبة إسعاف</b><small>+٥٠ دم وقت ما بدك · معك ${AR(S.med)}</small><button data-x="med" ${S.coins<80?'disabled':''}>💰 ${AR(80)}</button></div>`
-   +`<div class="wp"><div class="im" style="font-size:44px">❤️‍🔥</div><b>طوّر دمّك</b><small>+٢٥ لأقصى دم (لحد ٢٠٠)</small><button data-x="armor" ${S.coins<150||S.mx>=200?'disabled':''}>💰 ${AR(150)}</button></div>`;}
+   +`<div class="wp"><div class="im" style="font-size:44px">🩹</div><b>علبة إسعاف</b><small>+١٥٠ دم وقت ما بدك · معك ${AR(S.med)}</small><button data-x="med" ${S.coins<80?'disabled':''}>💰 ${AR(80)}</button></div>`
+   +`<div class="wp"><div class="im" style="font-size:44px">❤️‍🔥</div><b>طوّر دمّك</b><small>+١٠٠ لأقصى دم (لحد ٨٠٠)</small><button data-x="armor" ${S.coins<150||S.mx>=800?'disabled':''}>💰 ${AR(150)}</button></div>`;}
 $('#shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.w){const w=W.find(x=>x.id===b.dataset.w);if(!S.own.includes(w.id)){if(S.coins<w.c)return;S.coins-=w.c;S.own.push(w.id);tone(880,.1,'triangle',.07)}S.w=w.id;S.aim=false}
-  if(b.dataset.x==='gren'&&S.coins>=100){S.coins-=100;S.gren++;tone(880,.1,'triangle',.07)}if(b.dataset.x==='med'&&S.coins>=80){S.coins-=80;S.med++;tone(880,.1,'triangle',.07)}if(b.dataset.x==='armor'&&S.coins>=150&&S.mx<200){S.coins-=150;S.mx+=25;S.hp+=25;tone(880,.1,'triangle',.07)}shopUI();hudUI()});
+  if(b.dataset.x==='gren'&&S.coins>=100){S.coins-=100;S.gren++;tone(880,.1,'triangle',.07)}if(b.dataset.x==='med'&&S.coins>=80){S.coins-=80;S.med++;tone(880,.1,'triangle',.07)}if(b.dataset.x==='armor'&&S.coins>=150&&S.mx<800){S.coins-=150;S.mx+=100;S.hp+=100;tone(880,.1,'triangle',.07)}shopUI();hudUI()});
 $('#shopB').addEventListener('click',()=>{S.paused=true;S.hold=false;shopUI();$('#shopOv').hidden=false});
 $('#shopX').addEventListener('click',()=>{$('#shopOv').hidden=true;S.paused=false;last=0});
-$('#medB').addEventListener('click',()=>{if(!S.med||S.hp>=S.mx)return;S.med--;S.hp=Math.min(S.mx,S.hp+50);tone(700,.12,'triangle',.07);say('🩹 +٥٠ دم');hudUI()});
+$('#medB').addEventListener('click',()=>{if(!S.med||S.hp>=S.mx)return;S.med--;S.hp=Math.min(S.mx,S.hp+150);tone(700,.12,'triangle',.07);say('🩹 +١٥٠ دم');hudUI()});
 $('#wB').addEventListener('click',()=>{const i=S.own.indexOf(S.w);S.w=S.own[(i+1)%S.own.length];S.aim=false;tone(500,.05,'triangle',.05);hudUI()});
 $('#relB').addEventListener('click',reloadW);
 // grenade: thrown where you look, blows up the zombies in front of you
