@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>طقّة LIVE 🔴 — تحدّي البث</title>
+<meta name="description" content="لعبة أسئلة للبثوث المباشرة على تيك توك: المتابعين بيدخلوا بكود وبيلعبوا من تلفوناتهم، وأسرع واحد بيربح.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2a0f4d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a TikTok live at night: loud, fast, everyone shouting names in the comments.
+IDEA: the streamer's screen is a game show stage; every follower's phone is a buzzer that also shows the question.
+PICTURE: deep purple stage with pink glow, a red LIVE pill, four big colored answer tiles, a live player counter ticking up.
+*/
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0833;color:#fff;font-family:Cairo,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font-family:inherit}
+.view{position:fixed;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+.bg{background:radial-gradient(120% 70% at 50% -10%,#7a2be0 0%,#3a0f6e 45%,#1a0833 100%)}
+.lal{font-family:Lalezar,Cairo,sans-serif;font-weight:400}
+.live{display:inline-flex;align-items:center;gap:6px;background:#ff2d55;color:#fff;border-radius:8px;padding:2px 10px;font:900 15px Cairo,sans-serif;letter-spacing:.04em}
+.live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+/* menu / join */
+.center{align-items:center;justify-content:center;gap:14px;padding:24px;overflow:auto}
+.center h1{margin:0;font:400 clamp(40px,11vw,64px) Lalezar,Cairo,sans-serif;line-height:1.05;text-align:center;background:linear-gradient(180deg,#fff,#ffd1f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.center .sub{margin:0;opacity:.88;text-align:center;font-size:16px;max-width:440px;line-height:1.6}
+.ch{display:flex;align-items:center;gap:14px;width:min(420px,100%);padding:16px 18px;border-radius:22px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));color:#fff;text-align:right;cursor:pointer;min-height:86px}
+.ch .ic{font-size:40px}
+.ch b{display:block;font:400 25px Lalezar,Cairo,sans-serif;color:#ffd447}
+.ch span{font-size:14px;opacity:.85}
+.ch:active{transform:scale(.97)}
+.inp{width:min(360px,100%);min-height:58px;border-radius:18px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:900 22px Cairo,sans-serif;text-align:center;outline:none}
+.inp:focus{border-color:#ffd447}
+.btn{min-height:58px;width:min(360px,100%);border:0;border-radius:18px;background:linear-gradient(180deg,#ff5fa2,#ff2d55);color:#fff;font:900 21px Cairo,sans-serif;cursor:pointer;box-shadow:0 6px 0 #9c0f33}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #9c0f33}
+.err{min-height:24px;color:#ffc2d1;font-weight:700;text-align:center}
+.back{background:none;border:0;color:#fff;opacity:.7;font-size:15px;text-decoration:underline;cursor:pointer;min-height:44px}
+.tip{width:min(420px,100%);background:rgba(0,0,0,.25);border-radius:18px;padding:12px 16px;font-size:14px;line-height:1.75;opacity:.92}
+.tip b{color:#ffd447}
+
+/* ===== HOST (stream screen) ===== */
+#host{padding:calc(10px + env(safe-area-inset-top)) 3vmin 3vmin;gap:2vmin}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:110px}
+.hbar .brand{display:flex;align-items:center;gap:8px;font:400 clamp(20px,4vmin,34px) Lalezar,Cairo,sans-serif}
+.hbar .brand img{width:clamp(30px,6vmin,46px);height:clamp(30px,6vmin,46px);border-radius:24%}
+.cnt{display:flex;gap:8px;align-items:center}
+.pill{background:rgba(255,255,255,.13);border-radius:99px;padding:4px 14px;font-weight:900;font-size:clamp(14px,2.8vmin,24px);white-space:nowrap}
+.stage{flex:1;position:relative;min-height:0}
+.ph{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;text-align:center}
+.ph.on{display:flex}
+/* lobby */
+#hLobby .t{font:400 clamp(34px,8vmin,80px) Lalezar,Cairo,sans-serif;line-height:1;margin:0;background:linear-gradient(180deg,#fff3b0,#ffb81c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.joinbox{display:flex;gap:3vmin;align-items:center;justify-content:center;flex-wrap:wrap;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.15);border-radius:3vmin;padding:2.4vmin 3vmin}
+#qr{width:clamp(110px,22vmin,230px);height:clamp(110px,22vmin,230px);background:#fff;border-radius:2vmin;padding:1.2vmin;display:grid;place-items:center;color:#222;font-size:12px}
+#qr svg{width:100%;height:100%}
+.howj{display:flex;flex-direction:column;align-items:center;gap:.8vmin}
+.howj .s{margin:0;font-size:clamp(13px,2.6vmin,24px);opacity:.9}
+#code{font:400 clamp(54px,15vmin,150px) Lalezar,Cairo,sans-serif;letter-spacing:.12em;line-height:1;direction:ltr;color:#fff;text-shadow:0 0 30px rgba(255,95,162,.7)}
+#url{font-size:clamp(12px,2.3vmin,22px);direction:ltr;background:rgba(255,255,255,.12);border-radius:10px;padding:3px 10px}
+.opts{display:flex;gap:1.4vmin;flex-wrap:wrap;justify-content:center}
+.seg{display:flex;background:rgba(255,255,255,.1);border-radius:16px;padding:4px;gap:4px}
+.seg button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:none;color:#fff;font:900 clamp(13px,2.4vmin,18px) Cairo,sans-serif;cursor:pointer;opacity:.7}
+.seg button.on{background:#fff;color:#3a0f6e;opacity:1}
+#feed{display:flex;flex-wrap:wrap;gap:1vmin;justify-content:center;max-width:92%;min-height:4vmin;max-height:16vmin;overflow:hidden}
+.fn{padding:.5vmin 1.6vmin;border-radius:99px;background:rgba(255,255,255,.14);font-weight:900;font-size:clamp(12px,2.4vmin,22px);animation:pop .35s}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+#hStart{min-height:58px;padding:0 34px;border:0;border-radius:18px;background:linear-gradient(180deg,#ffd447,#ff9f1c);color:#2a0f00;font:900 clamp(18px,3.4vmin,26px) Cairo,sans-serif;cursor:pointer;box-shadow:0 6px 0 #b35c00}
+#hStart:disabled{opacity:.45}
+.modeTxt{font-size:clamp(12px,2.3vmin,19px);opacity:.85;margin:0}
+/* question */
+.qn{font-weight:900;opacity:.85;font-size:clamp(14px,2.8vmin,24px)}
+.qt{font:400 clamp(26px,6.4vmin,64px) Lalezar,Cairo,sans-serif;line-height:1.2;max-width:94%;margin:0;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.tbar{width:min(92%,900px);height:clamp(10px,1.8vmin,18px);border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd447,#ff5fa2);transform-origin:right;border-radius:99px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:1.6vmin;width:min(96%,1000px)}
+.tile{position:relative;display:flex;align-items:center;gap:1.4vmin;min-height:clamp(64px,13vmin,130px);padding:1vmin 2vmin;border-radius:2.2vmin;font:900 clamp(17px,3.8vmin,38px) Cairo,sans-serif;text-align:right;box-shadow:0 .8vmin 0 rgba(0,0,0,.3);overflow:hidden;transition:opacity .3s,transform .3s}
+.tile .sh{font-size:1.1em;opacity:.9;flex:none}
+.tile .bar{position:absolute;inset:auto 0 0 0;height:0;background:rgba(0,0,0,.28);transition:height .6s}
+.tile .n{position:absolute;left:1.6vmin;top:50%;transform:translateY(-50%);font:400 1.2em Lalezar,Cairo,sans-serif;opacity:0;transition:opacity .3s}
+.tile span.tx{position:relative}
+.c0{background:#e5133a}.c1{background:#1e6bff}.c2{background:#f5a200}.c3{background:#14a44d}
+.tiles.rev .tile{opacity:.35;transform:scale(.97)}
+.tiles.rev .tile.ok{opacity:1;transform:scale(1.02);outline:.6vmin solid #fff}
+.tiles.rev .tile .n{opacity:1}
+.ans{font-weight:900;font-size:clamp(14px,2.8vmin,24px);opacity:.9}
+.fast{font:400 clamp(20px,4.4vmin,40px) Lalezar,Cairo,sans-serif;color:#ffd447;min-height:1.2em}
+/* board / end */
+.ttl{font:400 clamp(30px,7vmin,70px) Lalezar,Cairo,sans-serif;margin:0;line-height:1}
+.rows{display:grid;gap:1.2vmin;width:min(92%,760px)}
+.row{display:flex;align-items:center;gap:1.6vmin;background:rgba(255,255,255,.1);border-radius:1.8vmin;padding:1.2vmin 2vmin;font-weight:900;font-size:clamp(16px,3.4vmin,32px);animation:pop .4s backwards}
+.row .r{width:2em;text-align:center;font:400 1.1em Lalezar,Cairo,sans-serif;color:#ffd447}
+.row .nm{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .pt{direction:ltr}
+.row.g1{background:linear-gradient(90deg,rgba(255,212,71,.45),rgba(255,212,71,.12))}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:2vmin;width:min(94%,800px)}
+.pd{flex:1;display:flex;flex-direction:column;align-items:center;gap:1vmin;min-width:0}
+.pd .nm{font-weight:900;font-size:clamp(15px,3.4vmin,32px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd .blk{width:100%;border-radius:2vmin 2vmin 0 0;display:grid;place-items:center;font:400 clamp(30px,8vmin,80px) Lalezar,Cairo,sans-serif;animation:rise .7s backwards}
+@keyframes rise{from{transform:scaleY(0);transform-origin:bottom}}
+.pd.p1 .blk{height:26vmin;background:linear-gradient(180deg,#ffd447,#e09b00)}
+.pd.p2 .blk{height:18vmin;background:linear-gradient(180deg,#e6e6f0,#9a9ab0)}
+.pd.p3 .blk{height:13vmin;background:linear-gradient(180deg,#ffb27a,#b8642a)}
+.pd .pt{font-weight:900;opacity:.85;font-size:clamp(12px,2.6vmin,22px)}
+.hbtns{display:flex;gap:1.4vmin;flex-wrap:wrap;justify-content:center}
+.hb{min-height:52px;padding:0 22px;border:0;border-radius:16px;background:rgba(255,255,255,.16);color:#fff;font:900 clamp(15px,2.8vmin,20px) Cairo,sans-serif;cursor:pointer}
+.hb.y{background:linear-gradient(180deg,#ffd447,#ff9f1c);color:#2a0f00}
+#hCtl{position:absolute;left:0;bottom:0;display:flex;gap:8px}
+#hCtl button{min-height:44px;min-width:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font:900 15px Cairo,sans-serif;cursor:pointer;padding:0 12px}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:5}
+
+/* ===== PLAYER (phone) ===== */
+#play{padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.ptop{display:flex;align-items:center;gap:10px;padding-right:110px;min-height:46px}
+.ptop b{font:400 24px Lalezar,Cairo,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ptop .pill{font-size:15px}
+.pbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;min-height:0}
+.big{font:400 34px Lalezar,Cairo,sans-serif;line-height:1.25;margin:0}
+.mid{font-size:17px;opacity:.9;margin:0;line-height:1.6}
+#pQ{font:400 clamp(22px,6.5vw,32px) Lalezar,Cairo,sans-serif;line-height:1.3;margin:0}
+#pBtns{display:grid;gap:10px;width:100%;max-width:520px}
+#pBtns button{display:flex;align-items:center;gap:12px;min-height:64px;border:0;border-radius:18px;color:#fff;font:900 19px Cairo,sans-serif;padding:8px 16px;text-align:right;box-shadow:0 6px 0 rgba(0,0,0,.3);cursor:pointer}
+#pBtns button:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#pBtns button .sh{font-size:24px;flex:none}
+#pBtns.done button{opacity:.3}
+#pBtns.done button.me{opacity:1;outline:4px solid #fff}
+#pBar{width:100%;max-width:520px}
+.res{font:400 64px Lalezar,Cairo,sans-serif;line-height:1}
+.out{filter:grayscale(.7)}
+</style>
+</head>
+<body class="bg">
+<a class="home" href="index.html" style="display:none">الرئيسية</a>
+
+<!-- MENU -->
+<section class="view on center bg" id="menu">
+  <span class="live"><i></i>LIVE</span>
+  <h1>تحدّي البث 🔴</h1>
+  <p class="sub">إنت بتبث على تيك توك، ومتابعينك بيدخلوا بكود وبيجاوبوا من تلفوناتهم. أسرع وأشطر واحد بيربح! 🏆</p>
+  <button class="ch" id="beHost" type="button"><span class="ic">🎥</span><div><b>أنا صاحب البث</b><span>افتحها عالجهاز اللي بتبث منه، الشاشة هاي بتطلع بالبث</span></div></button>
+  <button class="ch" id="beP" type="button"><span class="ic">📱</span><div><b>أنا متابع</b><span>اكتب الكود اللي ظاهر بالبث وادخل العب</span></div></button>
+  <div class="tip">
+    <b>كيف تبثّها على تيك توك؟</b><br>
+    • من الكمبيوتر: <b>TikTok LIVE Studio</b> ← ضيف «التقاط نافذة» واختار هاي الصفحة.<br>
+    • من التلفون: LIVE ← <b>بث ألعاب الموبايل / مشاركة الشاشة</b> وافتح هاي الصفحة.<br>
+    • حط رابط الصفحة بالبايو عشان المتابعين يلاقوه 👇<br>
+    <span id="bioUrl" style="direction:ltr;display:inline-block;font-weight:900"></span>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section class="view center bg" id="join">
+  <span class="live"><i></i>LIVE</span>
+  <h1>📱 ادخل التحدي</h1>
+  <input class="inp" id="nm" maxlength="14" placeholder="اسمك (أو يوزرك بتيك توك)" autocomplete="off">
+  <input class="inp" id="cd" inputmode="numeric" maxlength="4" placeholder="الكود اللي بالبث" autocomplete="off">
+  <button class="btn" id="joinB" type="button">ادخل 🔥</button>
+  <div class="err" id="jerr"></div>
+  <button class="back" id="jback" type="button">رجوع</button>
+</section>
+
+<!-- HOST -->
+<section class="view" id="host">
+  <div class="hbar">
+    <div class="brand"><img src="icon-192.png" alt=""><span>طقّة</span><span class="live"><i></i>LIVE</span></div>
+    <div class="cnt"><span class="pill" id="hCount">👥 0</span><span class="pill" id="hQn" style="display:none"></span></div>
+  </div>
+  <div class="stage">
+    <div class="ph on" id="hLobby">
+      <p class="t">تحدّي البث 🏆</p>
+      <div class="joinbox">
+        <div id="qr">…</div>
+        <div class="howj">
+          <p class="s">ادخلوا عالرابط اللي بالبايو واكتبوا الكود:</p>
+          <div id="code">····</div>
+          <div id="url"></div>
+        </div>
+      </div>
+      <div class="opts">
+        <div class="seg" id="segMode"><button type="button" data-v="pts" class="on">⭐ نقاط</button><button type="button" data-v="elim">💀 إقصاء</button></div>
+        <div class="seg" id="segN"><button type="button" data-v="10" class="on">١٠ أسئلة</button><button type="button" data-v="15">١٥</button><button type="button" data-v="20">٢٠</button></div>
+      </div>
+      <p class="modeTxt" id="modeTxt"></p>
+      <div id="feed"></div>
+      <button id="hStart" type="button" disabled>▶ ابدأ التحدي</button>
+    </div>
+    <div class="ph" id="hQ">
+      <div class="qn" id="hQnum"></div>
+      <p class="qt" id="hQt"></p>
+      <div class="tbar"><i id="hBar"></i></div>
+      <div class="tiles" id="hTiles"></div>
+      <div class="ans" id="hAns"></div>
+      <div class="fast" id="hFast"></div>
+    </div>
+    <div class="ph" id="hBoard">
+      <p class="ttl" id="hBt">🏅 الترتيب</p>
+      <div class="rows" id="hRows"></div>
+      <div class="ans" id="hBsub"></div>
+    </div>
+    <div class="ph" id="hEnd">
+      <p class="ttl">🏆 الأبطال</p>
+      <div class="pod" id="hPod"></div>
+      <div class="ans" id="hEsub"></div>
+      <div class="hbtns"><button class="hb y" id="hAgain" type="button">🔁 جولة جديدة</button></div>
+    </div>
+    <div id="hCtl" style="display:none"><button id="hPause" type="button" title="وقّف">⏸</button><button id="hSkip" type="button" title="التالي">⏭</button></div>
+  </div>
+</section>
+<canvas id="conf"></canvas>
+
+<!-- PLAYER -->
+<section class="view" id="play">
+  <div class="ptop"><b id="pNm">—</b><span class="pill" id="pSc">⭐ 0</span><span class="pill" id="pRk">#—</span></div>
+  <div class="pbody" id="pBody">
+    <p class="big">جاري الاتصال…</p>
+  </div>
+</section>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const RAW=`ما هي عاصمة فرنسا؟|باريس|لندن|روما|مدريد
+كم عدد أيام الأسبوع؟|٧|٥|٦|٨
+ما هو أكبر كوكب في المجموعة الشمسية؟|المشتري|زحل|الأرض|المريخ
+كم رجل للعنكبوت؟|٨|٦|١٠|٤
+ما هي عاصمة اليابان؟|طوكيو|بكين|سيول|أوساكا
+ما هو أسرع حيوان على اليابسة؟|الفهد|الأسد|الحصان|الغزال
+كم لاعب لكل فريق كرة قدم داخل الملعب؟|١١|١٠|٩|١٢
+أي حيوان بيلقّبوه «سفينة الصحراء»؟|الجمل|الحصان|الفيل|الماعز
+ما هي أكبر قارة في العالم؟|آسيا|أفريقيا|أوروبا|أمريكا الشمالية
+ما هو أكبر محيط في العالم؟|المحيط الهادئ|المحيط الأطلسي|المحيط الهندي|المحيط المتجمد الشمالي
+كم لون في قوس قزح؟|٧|٥|٦|٩
+ما هي عاصمة مصر؟|القاهرة|الإسكندرية|الأقصر|أسوان
+كم عدد سور القرآن الكريم؟|١١٤|١١٠|١٢٠|١٠٠
+شو الغاز اللي بنتنفسه عشان نعيش؟|الأكسجين|ثاني أكسيد الكربون|الهيدروجين|النيتروجين
+ما هو أقرب نجم للأرض؟|الشمس|القمر|المريخ|نجم القطب
+كم ضلع للمثلث؟|٣|٤|٥|٦
+مين رسم لوحة الموناليزا؟|ليوناردو دافنشي|بيكاسو|فان غوخ|مايكل أنجلو
+بأي بلد موجودة أهرامات الجيزة؟|مصر|السودان|المكسيك|العراق
+ما هو أطول حيوان في العالم؟|الزرافة|الفيل|الجمل|النعامة
+ما هي عاصمة إيطاليا؟|روما|ميلانو|البندقية|نابولي
+أي كوكب بيسمّوه «الكوكب الأحمر»؟|المريخ|الزهرة|عطارد|زحل
+ما هو أكبر حيوان على الأرض؟|الحوت الأزرق|الفيل الأفريقي|القرش الأبيض|الزرافة
+كم حرف في اللغة العربية؟|٢٨|٢٦|٢٩|٣٠
+أي عضو بيضخ الدم بالجسم؟|القلب|الرئة|الكبد|الكلية
+شو عملة اليابان؟|الين|اليوان|الوون|الروبية
+كم يوم في السنة الكبيسة؟|٣٦٦|٣٦٥|٣٦٤|٣٦٠
+ما هي عاصمة تركيا؟|أنقرة|إسطنبول|إزمير|أنطاليا
+أي حيوان بينام معلّق بالمقلوب؟|الخفاش|البومة|القرد|الكسلان
+ما هي أقسى مادة طبيعية؟|الألماس|الحديد|الذهب|الزجاج
+كم قلب للأخطبوط؟|٣|١|٢|٨
+ما هي أصغر قارة؟|أستراليا|أوروبا|أنتاركتيكا|أمريكا الجنوبية
+على كم درجة مئوية بيغلي الماء عند سطح البحر؟|١٠٠|٥٠|٨٠|١٢٠
+ما هي عاصمة السعودية؟|الرياض|جدة|مكة|الدمام
+كم سن عند الإنسان البالغ عادةً؟|٣٢|٢٨|٣٠|٣٦
+مين ربح كأس العالم ٢٠٢٢؟|الأرجنتين|فرنسا|البرازيل|المغرب
+ما هي عاصمة الأردن؟|عمّان|إربد|الزرقاء|العقبة
+أي مدينة مشهورة بالكنافة النابلسية؟|نابلس|الخليل|جنين|يافا
+كم ساعة في اليوم؟|٢٤|١٢|٢٠|٣٦
+كم دقيقة في الساعة؟|٦٠|١٠٠|٥٠|٣٠
+ما هو أكبر بلد في العالم بالمساحة؟|روسيا|كندا|الصين|أمريكا
+من أي شجرة بيطلع الزيت اللي بنستعمله بالزعتر والزيت؟|الزيتون|النخيل|اللوز|الصنوبر
+كم لاعب بفريق كرة السلة داخل الملعب؟|٥|٦|٧|١١
+ما هي عاصمة لبنان؟|بيروت|طرابلس|صيدا|صور
+ما هي عاصمة سوريا؟|دمشق|حلب|حمص|اللاذقية
+ما هي عاصمة العراق؟|بغداد|البصرة|الموصل|أربيل
+ما هي عاصمة المغرب؟|الرباط|الدار البيضاء|مراكش|فاس
+ما هي عاصمة الإمارات؟|أبوظبي|دبي|الشارقة|عجمان
+ما هي عاصمة إسبانيا؟|مدريد|برشلونة|إشبيلية|فالنسيا
+ما هي عاصمة ألمانيا؟|برلين|ميونخ|هامبورغ|فرانكفورت
+ما هي عاصمة البرازيل؟|برازيليا|ريو دي جانيرو|ساو باولو|بوينس آيرس
+ما هي عاصمة كندا؟|أوتاوا|تورنتو|مونتريال|فانكوفر
+ما هي عاصمة أستراليا؟|كانبرا|سيدني|ملبورن|بيرث
+بأي بلد مدينة البتراء؟|الأردن|مصر|السعودية|سوريا
+بأي مدينة برج إيفل؟|باريس|لندن|روما|برلين
+بأي مدينة برج خليفة؟|دبي|أبوظبي|الدوحة|الرياض
+ما هو أطول نهر في العالم؟|النيل|الأمازون|الفرات|الدانوب
+شو عاصمة قطر؟|الدوحة|المنامة|الكويت|مسقط
+كم قارة في العالم؟|٧|٥|٦|٨
+كم كوكب في المجموعة الشمسية؟|٨|٩|٧|١٠
+أي كوكب عنده حلقات مشهورة؟|زحل|المريخ|عطارد|الأرض
+شو أقرب كوكب للشمس؟|عطارد|الزهرة|الأرض|المريخ
+كم شهر في السنة؟|١٢|١٠|١١|١٣
+كم يوم في شهر رمضان بالعادة؟|٢٩ أو ٣٠|٢٨|٣١|٢٥
+شو أول سورة بالقرآن؟|الفاتحة|البقرة|الإخلاص|الناس
+شو أطول سورة بالقرآن؟|البقرة|آل عمران|النساء|الكهف
+كم ركعة صلاة الفجر؟|٢|٣|٤|١
+كم صلاة مفروضة باليوم؟|٥|٣|٤|٦
+شو اسم الشهر اللي بعد رمضان؟|شوال|شعبان|رجب|ذو الحجة
+كم رجل للحشرة؟|٦|٤|٨|١٠
+شو صغير الأسد بيسمّوه؟|شبل|جرو|مهر|حمل
+شو صغير الحصان بيسمّوه؟|مهر|عجل|شبل|جدي
+أي حيوان بيحمل صغاره بجيب على بطنه؟|الكنغر|الدب|القرد|الباندا
+شو أكبر طير بالعالم؟|النعامة|النسر|البطريق|البجعة
+أي حيوان عنده خرطوم؟|الفيل|وحيد القرن|فرس النهر|الزرافة
+شو بياكل الباندا بالأساس؟|الخيزران|السمك|العسل|اللحم
+أي حيوان بيغيّر لونه؟|الحرباء|الأرنب|الضفدع|الثعلب
+كم عين للنحلة؟|٥|٢|٤|٦
+شو لون الزمرد؟|أخضر|أحمر|أزرق|أصفر
+شو بيطلع إذا خلطت أزرق مع أصفر؟|أخضر|بنفسجي|برتقالي|بني
+شو بيطلع إذا خلطت أحمر مع أبيض؟|زهري|بنفسجي|برتقالي|رمادي
+كم ثانية في الدقيقة؟|٦٠|١٠٠|٣٠|١٢٠
+كم ضلع للمسدّس؟|٦|٥|٨|٧
+كم بيساوي ٧ × ٨؟|٥٦|٥٤|٦٣|٤٨
+كم بيساوي ١٢ × ١٢؟|١٤٤|١٢٤|١٢٢|١٣٢
+كم بيساوي ١٠٠ ÷ ٤؟|٢٥|٢٠|٤٠|٣٠
+كم بيساوي ٩ × ٩؟|٨١|٧٢|٩٩|٨٨
+شو أصغر عدد أولي؟|٢|١|٣|٠
+كم سنتيمتر بالمتر؟|١٠٠|١٠|١٠٠٠|٥٠
+كم غرام بالكيلو؟|١٠٠٠|١٠٠|٥٠٠|١٠
+كم لاعب بفريق الكرة الطائرة داخل الملعب؟|٦|٥|٧|٩
+كل كم سنة بتصير كأس العالم لكرة القدم؟|٤|٢|٣|٥
+مين ربح كأس العالم ٢٠١٨؟|فرنسا|كرواتيا|ألمانيا|البرازيل
+أي منتخب عربي وصل نصف نهائي كأس العالم ٢٠٢٢؟|المغرب|السعودية|تونس|قطر
+بأي بلد صارت كأس العالم ٢٠٢٢؟|قطر|روسيا|البرازيل|السعودية
+بأي رياضة بيستعملوا مضرب وريشة؟|الريشة الطائرة|التنس|البيسبول|الغولف
+كم دقيقة مباراة كرة القدم بدون الوقت الضايع؟|٩٠|٨٠|١٠٠|٦٠
+شو اللغة الأكثر انتشارًا كلغة أم بالعالم؟|الصينية|الإنجليزية|الإسبانية|العربية
+مين اخترع المصباح الكهربائي المشهور؟|توماس إديسون|نيوتن|أينشتاين|تسلا
+شو اسم أكبر صحراء حارّة بالعالم؟|الصحراء الكبرى|صحراء النقب|صحراء غوبي|الربع الخالي
+شو المادة اللي بتعطي النبات لونه الأخضر؟|الكلوروفيل|الأكسجين|الماء|السكر
+شو أكبر عضو بجسم الإنسان؟|الجلد|الكبد|القلب|الدماغ
+كم عظمة بجسم الإنسان البالغ تقريبًا؟|٢٠٦|١٥٠|٣٠٠|١٠٠
+شو ثمر النخيل؟|التمر|التين|العنب|المشمش
+شو الأكلة المشهورة اللي فيها رز ولحم ولبن جميد؟|المنسف|المقلوبة|الكبسة|المسخّن
+شو الأكلة اللي بتنقلب بالطنجرة عالصينية؟|المقلوبة|المنسف|الملوخية|الفتّة
+المسخّن أكلة مشهورة بشو؟|خبز وبصل وسماق ودجاج|رز ولبن|عدس ورز|كبة ولبن
+من شو بتنعمل الحمّص؟|حبوب الحمّص|الفول|العدس|الفاصوليا
+شو الحلو المشهور اللي فيه جبنة وشعيرية أو سميد؟|الكنافة|البقلاوة|المعمول|الهريسة
+بأي فصل بتتساقط أوراق الشجر؟|الخريف|الربيع|الصيف|الشتاء
+شو أبرد فصل بالسنة؟|الشتاء|الخريف|الربيع|الصيف
+شو اسم التطبيق اللي شعاره نوتة موسيقية سودا؟|تيك توك|إنستغرام|سناب شات|يوتيوب
+شو لون شعار سناب شات؟|أصفر|أزرق|أحمر|أخضر`;
+const BANK=RAW.trim().split('\n').map(l=>{const [q,...o]=l.split('|');return {q,o}});
+const $=s=>document.querySelector(s);
+const show=id=>document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+const clean=s=>String(s==null?'':s).replace(/[<>&"'`]/g,'').trim().slice(0,14);
+const digits=s=>String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const PID=c=>'alaabna-live-'+c;
+const SH=['▲','◆','●','■'];
+const MAXP=250,DUR=12;
+const BASE=location.href.split('?')[0].split('#')[0];
+$('#bioUrl').textContent=BASE.replace(/^https?:\/\//,'');
+
+let AC=null;
+function snd(f1,f2,dur,type,vol){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+dur);g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+let WL=null;async function wake(){try{if('wakeLock' in navigator)WL=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&WL!==null)wake()});
+
+/* ================= HOST ================= */
+const H={peer:null,code:'',pl:{},conns:{},ph:'lobby',mode:'pts',N:10,deck:[],qi:-1,cur:null,t0:0,timer:null,paused:false,startN:0,feed:[]};
+function hostStart(tries){
+  tries=tries||0;show('host');wake();
+  if(typeof Peer==='undefined'){$('#modeTxt').textContent='ما زبط تحميل الاتصال، تأكد من الإنترنت وحدّث الصفحة';return}
+  const c=String(Math.floor(1000+Math.random()*9000));
+  const p=new Peer(PID(c));
+  p.on('error',e=>{if(e.type==='unavailable-id'&&tries<4){p.destroy();hostStart(tries+1)}else if(e.type!=='peer-unavailable'){$('#modeTxt').textContent='في مشكلة بالاتصال… بنرجع نحاول'}});
+  p.on('open',()=>{H.peer=p;H.code=c;$('#code').textContent=c;const u=BASE+'?join='+c;$('#url').textContent=BASE.replace(/^https?:\/\//,'');drawQR(u);modeText();count()});
+  p.on('disconnected',()=>setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}},800));
+  p.on('connection',conn=>{conn.on('data',d=>onMsg(conn,d));conn.on('close',()=>onClose(conn));conn.on('error',()=>{})});
+}
+function drawQR(u){const box=$('#qr');try{const q=qrcode(0,'M');q.addData(u);q.make();box.innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true})}catch(e){box.textContent=''}}
+const online=()=>Object.values(H.pl).filter(p=>p.conn&&p.conn.open);
+function count(){const n=online().length;$('#hCount').textContent='👥 '+ar(n);$('#hStart').disabled=!n||H.ph!=='lobby';if(H.ph==='lobby'){clearTimeout(H.ct);H.ct=setTimeout(sendAll,400)}}
+function uniqName(nm,tok){let base=nm||'متابع',n=base,i=2;const used=new Set(Object.values(H.pl).filter(p=>p.tok!==tok).map(p=>p.nm));while(used.has(n))n=base+' '+ar(i++);return n}
+function onMsg(conn,d){
+  if(!d||typeof d!=='object')return;
+  if(d.t==='hi'){
+    const tok=String(d.tok||conn.peer).slice(0,40);
+    let p=H.pl[tok];
+    if(!p){
+      if(Object.keys(H.pl).length>=MAXP){try{conn.send({t:'full'})}catch(e){}return}
+      p=H.pl[tok]={tok,nm:uniqName(clean(d.nm),tok),score:0,streak:0,alive:H.ph==='lobby'||H.mode==='pts',ans:null,at:0,last:null,joined:Date.now()};
+      H.feed.push(p.nm);if(H.feed.length>14)H.feed.shift();renderFeed();snd(700,1100,.08,'triangle',.08);
+    }
+    if(p.conn&&p.conn!==conn)try{p.conn.close()}catch(e){}
+    p.conn=conn;H.conns[conn.peer]=tok;
+    count();sendTo(p);return;
+  }
+  const p=H.pl[H.conns[conn.peer]];if(!p)return;
+  if(d.t==='a'&&H.ph==='q'&&p.alive&&p.ans===null){
+    const k=+d.k;if(!(k>=0&&k<4))return;
+    p.ans=k;p.at=(performance.now()-H.t0)/1000;
+    const opt=H.cur.ord[k];H.cur.cnt[k]++;
+    if(opt===0&&(!H.cur.fast||p.at<H.cur.fast.at))H.cur.fast={nm:p.nm,at:p.at};
+    updAns();
+    const al=Object.values(H.pl).filter(x=>x.alive&&x.conn&&x.conn.open);
+    if(al.length&&al.every(x=>x.ans!==null)&&H.left()>1.5){H.t0-= (H.left()-1.5)*1000}
+  }
+}
+function onClose(conn){const tok=H.conns[conn.peer];delete H.conns[conn.peer];const p=H.pl[tok];
+  if(p&&p.conn===conn){p.conn=null;if(H.ph==='lobby'){delete H.pl[tok]}}count()}
+function renderFeed(){$('#feed').innerHTML=H.feed.slice().reverse().map(n=>`<span class="fn">${n}</span>`).join('')}
+function modeText(){$('#modeTxt').textContent=H.mode==='pts'?'⭐ كل جواب صح بيجيب نقاط، والأسرع بياخد أكثر. بالآخر الأعلى بيربح.':'💀 اللي بيغلط أو ما بيجاوب بيطلع! آخر واحد بيضل هو البطل.'}
+function seg(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));H[key]=key==='N'?+b.dataset.v:b.dataset.v;modeText()})}
+seg('segMode','mode');seg('segN','N');
+function hph(id){document.querySelectorAll('#host .ph').forEach(x=>x.classList.toggle('on',x.id===id));$('#hCtl').style.display=(id==='hLobby'||id==='hEnd')?'none':'flex'}
+H.left=()=>Math.max(0,DUR-(performance.now()-H.t0)/1000);
+function ranked(){return Object.values(H.pl).sort((a,b)=>(b.alive-a.alive)*(H.mode==='elim')||b.score-a.score||a.joined-b.joined)}
+function rankOf(p){return ranked().indexOf(p)+1}
+function sendTo(p){
+  if(!p.conn||!p.conn.open)return;
+  const m={t:'st',ph:H.ph,mode:H.mode,n:H.qi+1,N:H.deck.length||H.N,nm:p.nm,score:p.score,rank:H.ph==='lobby'?0:rankOf(p),tot:Object.keys(H.pl).length,alive:p.alive,last:p.last};
+  if(H.ph==='q'){m.q=BANK[H.cur.qi].q;m.o=H.cur.ord.map(i=>BANK[H.cur.qi].o[i]);m.left=H.left();m.dur=DUR;m.my=p.ans}
+  if(H.ph==='rev'){m.ok=H.cur.ord.indexOf(0);m.okt=BANK[H.cur.qi].o[0];m.my=p.ans}
+  try{p.conn.send(m)}catch(e){}
+}
+function sendAll(){Object.values(H.pl).forEach(sendTo)}
+function startGame(){
+  if(!online().length)return;
+  Object.keys(H.pl).forEach(k=>{const p=H.pl[k];if(!p.conn||!p.conn.open)delete H.pl[k]});
+  Object.values(H.pl).forEach(p=>{p.score=0;p.streak=0;p.alive=true;p.last=null;p.ans=null});
+  H.deck=shuffle(BANK.map((_,i)=>i)).slice(0,H.mode==='elim'?BANK.length:H.N);
+  H.qi=-1;H.startN=Object.keys(H.pl).length;H.paused=false;snd(400,900,.3,'triangle',.2);
+  nextQ();
+}
+function nextQ(){
+  H.qi++;
+  if(H.qi>=H.deck.length||(H.mode==='elim'&&H.qi>0&&H.startN>1&&Object.values(H.pl).filter(p=>p.alive).length<=1))return endGame();
+  const qi=H.deck[H.qi];
+  H.cur={qi,ord:shuffle([0,1,2,3]),cnt:[0,0,0,0],fast:null};
+  Object.values(H.pl).forEach(p=>{p.ans=null;p.at=0});
+  H.ph='q';H.t0=performance.now();
+  const it=BANK[qi];
+  $('#hQnum').textContent=(H.mode==='elim'?'💀 إقصاء · ':'')+'سؤال '+ar(H.qi+1)+(H.mode==='elim'?'':' من '+ar(H.deck.length));
+  $('#hQn').style.display='inline-block';$('#hQn').textContent=H.mode==='elim'?'💀 ضل '+ar(Object.values(H.pl).filter(p=>p.alive).length):'❓ '+ar(H.qi+1)+'/'+ar(H.deck.length);
+  $('#hQt').textContent=it.q;
+  $('#hTiles').className='tiles';
+  $('#hTiles').innerHTML=H.cur.ord.map((oi,k)=>`<div class="tile c${k}"><div class="bar"></div><span class="sh">${SH[k]}</span><span class="tx">${it.o[oi]}</span><span class="n">0</span></div>`).join('');
+  $('#hFast').textContent='';updAns();hph('hQ');sendAll();snd(520,780,.15,'square',.1);
+}
+function updAns(){const al=Object.values(H.pl).filter(p=>p.alive);const a=al.filter(p=>p.ans!==null).length;$('#hAns').textContent='✔ جاوب '+ar(a)+' من '+ar(al.length)}
+function reveal(){
+  H.ph='rev';const c=H.cur,okK=c.ord.indexOf(0);
+  const alive0=Object.values(H.pl).filter(p=>p.alive);
+  alive0.forEach(p=>{
+    const ok=p.ans!==null&&c.ord[p.ans]===0;
+    if(ok){p.streak++;const pts=Math.round(500+500*Math.max(0,1-p.at/DUR))+Math.min(200,(p.streak-1)*50);p.score+=pts;p.last={ok:true,pts,st:p.streak}}
+    else{p.streak=0;p.last={ok:false,pts:0,none:p.ans===null}}
+  });
+  let revived=false;
+  if(H.mode==='elim'){
+    const surv=alive0.filter(p=>p.last.ok);
+    if(!surv.length&&alive0.length>1){revived=true}
+    else alive0.forEach(p=>{if(!p.last.ok){p.alive=false;p.last.out=true}});
+  }
+  const tot=c.cnt.reduce((a,b)=>a+b,0)||1;
+  $('#hTiles').classList.add('rev');
+  [...$('#hTiles').children].forEach((el,k)=>{el.classList.toggle('ok',k===okK);el.querySelector('.bar').style.height=(c.cnt[k]/tot*100)+'%';el.querySelector('.n').textContent=ar(c.cnt[k])});
+  $('#hFast').textContent=c.fast?'⚡ أسرع جواب صح: '+c.fast.nm+' ('+ar(c.fast.at.toFixed(1))+' ث)':'😬 ولا حدا جاوب صح!';
+  if(H.mode==='elim'){const n=Object.values(H.pl).filter(p=>p.alive).length;$('#hAns').textContent=revived?'😅 كلكم غلطتوا! رجعناكم كلكم':'💀 طلع '+ar(alive0.length-n)+' · ضل '+ar(n);$('#hQn').textContent='💀 ضل '+ar(n)}
+  snd(880,1320,.25,'sine',.18);sendAll();
+}
+function board(){
+  H.ph='board';
+  const r=ranked().slice(0,5);
+  $('#hBt').textContent=H.mode==='elim'?'💀 الصامدين':'🏅 الترتيب';
+  $('#hRows').innerHTML=r.map((p,i)=>`<div class="row ${i?'':'g1'} ${p.alive?'':'out'}" style="animation-delay:${i*.08}s"><span class="r">${ar(i+1)}</span><span class="nm">${p.nm}${p.streak>=3?' 🔥'+ar(p.streak):''}</span><span class="pt">${ar(p.score)}</span></div>`).join('')||'<p class="ans">ما في لاعبين</p>';
+  $('#hBsub').textContent=H.mode==='elim'?'ضل '+ar(Object.values(H.pl).filter(p=>p.alive).length)+' لاعب':'من '+ar(Object.keys(H.pl).length)+' لاعب';
+  hph('hBoard');sendAll();
+}
+function endGame(){
+  H.ph='end';clearTimeout(H.timer);
+  const r=ranked();const top=r.slice(0,3);
+  const ord=[top[1],top[0],top[2]];const cls=['p2','p1','p3'],md=['🥈','🥇','🥉'];
+  $('#hPod').innerHTML=ord.map((p,i)=>p?`<div class="pd ${cls[i]}"><div class="nm">${p.nm}</div><div class="pt">⭐ ${ar(p.score)}</div><div class="blk">${md[i]}</div></div>`:'<div class="pd"></div>').join('');
+  $('#hEsub').textContent=top[0]?'مبروك '+top[0].nm+' 🎉 اكتبوله بالتعليقات!':'';
+  hph('hEnd');$('#hQn').style.display='none';sendAll();confetti();snd(523,1046,.5,'triangle',.25);
+}
+function toLobby(){H.ph='lobby';H.qi=-1;H.deck=[];Object.keys(H.pl).forEach(k=>{const p=H.pl[k];if(!p.conn||!p.conn.open)delete H.pl[k];else{p.score=0;p.alive=true;p.last=null;p.streak=0}});hph('hLobby');count();sendAll()}
+// main clock
+let lastSec=0;
+function tick(){
+  if(H.ph==='q'){
+    if(H.paused){H.t0+=100}
+    const l=H.left();$('#hBar').style.transform=`scaleX(${l/DUR})`;
+    const s=Math.ceil(l);if(s!==lastSec&&s<=3&&s>0){snd(660,660,.06,'square',.08)}lastSec=s;
+    if(l<=0){reveal();H.after=performance.now()+4200}
+  }else if(H.ph==='rev'&&!H.paused&&performance.now()>H.after){board();H.after=performance.now()+4500}
+  else if(H.ph==='board'&&!H.paused&&performance.now()>H.after){nextQ()}
+  else if(H.paused&&(H.ph==='rev'||H.ph==='board'))H.after+=100;
+}
+setInterval(tick,100);
+$('#hStart').onclick=startGame;
+$('#hAgain').onclick=toLobby;
+$('#hPause').onclick=()=>{H.paused=!H.paused;$('#hPause').textContent=H.paused?'▶':'⏸'};
+$('#hSkip').onclick=()=>{if(H.ph==='q')H.t0=performance.now()-DUR*1000;else if(H.ph==='rev'||H.ph==='board')H.after=0};
+// heartbeat so late joiners and reconnects keep timer in sync
+setInterval(()=>{if(H.ph==='q')sendAll()},3000);
+// confetti
+function confetti(){const cv=$('#conf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cols=['#ffd447','#ff5fa2','#1e6bff','#14a44d','#fff'];
+  const P=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:4+Math.random()*6,c:cols[Math.floor(Math.random()*5)],a:Math.random()*6}));
+  let f=0;(function d(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<260)requestAnimationFrame(d);else x.clearRect(0,0,cv.width,cv.height)})()}
+
+/* ================= PLAYER ================= */
+const G={peer:null,conn:null,code:'',st:null,barT:null};
+let TOK='';try{TOK=sessionStorage.getItem('liveTok')||'';if(!TOK){TOK=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('liveTok',TOK)}}catch(e){TOK=Math.random().toString(36).slice(2)}
+function join(tries){
+  tries=tries||0;
+  if(!tries&&(G.busy||G.conn))return;
+  const nm=clean($('#nm').value),c=digits($('#cd').value);
+  if(!nm)return $('#jerr').textContent='اكتب اسمك أول';
+  if(c.length!==4)return $('#jerr').textContent='الكود لازم يكون ٤ أرقام';
+  if(typeof Peer==='undefined')return $('#jerr').textContent='ما زبط تحميل الاتصال، حدّث الصفحة';
+  try{localStorage.setItem('alaabnaName',nm)}catch(e){}
+  $('#jerr').textContent=tries?'بندوّر على البث… ('+ar(tries+1)+')':'جاري الاتصال…';
+  try{G.peer&&G.peer.destroy()}catch(e){}
+  const p=new Peer();G.peer=p;G.code=c;G.nm=nm;G.busy=true;let done=false;
+  const retry=()=>{if(done)return;done=true;try{p.destroy()}catch(e){}
+    if(tries<4)setTimeout(()=>join(tries+1),1200+tries*800);
+    else{G.busy=false;$('#jerr').textContent='ما لقينا بث بهالكود. تأكد من الكود اللي بالبث.'}};
+  const tm=setTimeout(retry,12000);
+  p.on('error',()=>{clearTimeout(tm);retry()});
+  p.on('open',()=>link(p,tm,()=>{done=true}));
+}
+function link(p,tm,ok){
+  const conn=p.connect(PID(G.code),{reliable:true});
+  conn.on('open',()=>{tm&&clearTimeout(tm);ok&&ok();G.conn=conn;conn.send({t:'hi',nm:G.nm,tok:TOK});show('play');wake()});
+  conn.on('data',onSt);
+  conn.on('close',()=>{if(G.conn===conn){G.conn=null;body('<p class="big">انقطع الاتصال 📶</p><p class="mid">بنرجع نوصل…</p>');setTimeout(reconnect,1000)}});
+}
+function reconnect(tries){
+  tries=tries||0;if(G.conn)return;
+  const p=G.peer;if(!p||p.destroyed){G.busy=false;$('#cd').value=G.code;return join()}
+  if(p.disconnected){try{p.reconnect()}catch(e){}}
+  link(p);
+  setTimeout(()=>{if(!G.conn&&tries<8)reconnect(tries+1)},3000);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G.code&&!G.conn)reconnect()});
+function body(h){$('#pBody').innerHTML=h}
+function onSt(d){
+  if(!d)return;
+  if(d.t==='full'){show('play');body('<p class="big">البث مليان 😅</p><p class="mid">في كثير ناس داخلين، جرّب بالجولة الجاية</p>');return}
+  if(d.t!=='st')return;
+  const prev=G.st;G.st=d;
+  $('#pNm').textContent=d.nm;$('#pSc').textContent='⭐ '+ar(d.score);$('#pRk').textContent=d.rank?'#'+ar(d.rank):'#—';
+  $('#play').classList.toggle('out',!d.alive);
+  clearInterval(G.barT);
+  if(d.ph==='lobby'){body(`<p class="res">✅</p><p class="big">إنت جوّا!</p><p class="mid">اسمك بيطلع بالبث 👀<br>استنى صاحب البث يبلّش… معك ${ar(d.tot)} لاعب</p>`);return}
+  if(d.ph==='end'){const w=d.rank===1;body(`<p class="res">${w?'🏆':d.rank<=3?'🎉':'👏'}</p><p class="big">${w?'إنت البطل!':'خلص التحدي'}</p><p class="mid">ترتيبك #${ar(d.rank)} من ${ar(d.tot)} · نقاطك ${ar(d.score)}</p>`);if(w)buzz(400);return}
+  if(!d.alive&&d.mode==='elim'&&d.ph!=='rev'){body(`<p class="res">💀</p><p class="big">طلعت من التحدي</p><p class="mid">ضل تابع البث وشوف مين بيربح!${d.q?'<br><br>السؤال: '+d.q:''}</p>`);return}
+  if(d.ph==='q'){
+    if(prev&&prev.ph==='q'&&prev.n===d.n&&$('#pBtns')){ // same question: just resync timer
+      G.end=performance.now()+d.left*1000;runBar(d.dur);return}
+    G.end=performance.now()+d.left*1000;
+    body(`<div class="qn" style="font-weight:900;opacity:.8">سؤال ${ar(d.n)}${d.mode==='elim'?' · 💀 إقصاء':' من '+ar(d.N)}</div><p id="pQ"></p><div class="tbar" id="pBar"><i id="pBi"></i></div><div id="pBtns" class="${d.my!=null?'done':''}">${d.o.map((o,k)=>`<button type="button" class="c${k} ${d.my===k?'me':''}" data-k="${k}"><span class="sh">${SH[k]}</span><span></span></button>`).join('')}</div><p class="mid" id="pMsg">${d.my!=null?'جاوبت ✔ استنى النتيجة…':''}</p>`);
+    $('#pQ').textContent=d.q;[...$('#pBtns').children].forEach((b,k)=>{b.lastElementChild.textContent=d.o[k];b.onclick=()=>answer(k,b)});
+    runBar(d.dur);buzz(30);return;
+  }
+  if(d.ph==='rev'){
+    const L=d.last||{};
+    if(L.ok)body(`<p class="res">✅</p><p class="big">صح! +${ar(L.pts)}</p><p class="mid">${L.st>=3?'🔥 '+ar(L.st)+' ورا بعض!':'كمّل هيك 💪'}</p>`);
+    else if(L.out)body(`<p class="res">💀</p><p class="big">${L.none?'ما لحقت تجاوب':'غلط'}… طلعت!</p><p class="mid">الجواب الصح: <b>${d.okt}</b></p>`);
+    else if(d.alive||d.mode!=='elim')body(`<p class="res">${L.none?'⏰':'❌'}</p><p class="big">${L.none?'خلص الوقت':'غلط'}</p><p class="mid">الجواب الصح: <b>${d.okt}</b></p>`);
+    buzz(L.ok?60:[80,60,80]);return;
+  }
+  if(d.ph==='board'){body(`<p class="res">${d.rank===1?'🥇':d.rank===2?'🥈':d.rank===3?'🥉':'📊'}</p><p class="big">ترتيبك #${ar(d.rank)}</p><p class="mid">من ${ar(d.tot)} لاعب · استعد للسؤال الجاي!</p>`)}
+}
+function runBar(dur){clearInterval(G.barT);G.barT=setInterval(()=>{const l=Math.max(0,(G.end-performance.now())/1000);const b=$('#pBi');if(b)b.style.transform=`scaleX(${l/dur})`;if(l<=0)clearInterval(G.barT)},100)}
+function answer(k,b){
+  const box=$('#pBtns');if(!box||box.classList.contains('done')||!G.conn)return;
+  try{G.conn.send({t:'a',k})}catch(e){return}
+  box.classList.add('done');b.classList.add('me');$('#pMsg').textContent='جاوبت ✔ استنى النتيجة…';buzz(25);
+  if(G.st)G.st.my=k;
+}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+/* ================= ROUTING ================= */
+$('#beHost').onclick=()=>hostStart();
+$('#beP').onclick=()=>{show('join');setTimeout(()=>$('#nm').value?$('#cd').focus():$('#nm').focus(),50)};
+$('#jback').onclick=()=>show('menu');
+$('#joinB').onclick=()=>join();
+$('#cd').addEventListener('keydown',e=>{if(e.key==='Enter')join()});
+try{$('#nm').value=clean(localStorage.getItem('alaabnaName')||'')}catch(e){}
+const qs=new URLSearchParams(location.search);
+const jc=digits(qs.get('join')||qs.get('code')||'');
+if(jc.length===4){$('#cd').value=jc;show('join');if($('#nm').value)setTimeout(()=>join(),300)}
+else if(qs.has('host'))setTimeout(()=>hostStart(),100);
+</script>
+<script src="ui.js"></script>
+</body>
+</html>

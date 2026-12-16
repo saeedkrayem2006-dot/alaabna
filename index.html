@@ -122,6 +122,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
   <nav class="cats" id="cats" aria-label="فئات الألعاب">
     <button data-c="all" aria-pressed="true">الكل</button>
     <button data-c="xmas" class="xm">🎄 الكريسمس</button>
+    <button data-c="live" class="tvb">🔴 ألعاب البث</button>
     <button data-c="tv" class="tvb">📺 ألعاب التلفزيون</button>
     <button data-c="action">🔥 ألعاب أكشن</button>
     <button data-c="solo">🙋 ألعاب شخصية</button>
@@ -134,6 +135,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
   <section class="cat xmas" data-c="xmas">
   <div class="shelf"><h2>🎄 ألعاب الكريسمس</h2><p>تحديث خاص بالعيد، من كل الأنواع ✨</p></div>
   <div class="grid" id="xmas"></div>
+  </section>
+
+  <section class="cat tvs" data-c="live">
+  <div class="shelf"><h2>🔴 ألعاب البث</h2><p>للي بيبثّوا على تيك توك: متابعينك بيدخلوا بكود وبيلعبوا معك من تلفوناتهم 📱</p></div>
+  <div class="tvhow"><b>كيف؟</b> افتح اللعبة واكبس «أنا صاحب البث» وشارك الشاشة بالبث. حط رابط الموقع بالبايو، والمتابعين بيكتبوا الكود اللي بيطلع.</div>
+  <div class="grid" id="liveg"></div>
   </section>
 
   <section class="cat tvs" data-c="tv">
@@ -175,7 +182,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 const I={
  zombie:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#1b2416"/><circle cx="60" cy="38" r="13" fill="#7d9a55"/><circle cx="55" cy="36" r="3" fill="#e8f06a"/><circle cx="65" cy="36" r="3" fill="#e8f06a"/><ellipse cx="60" cy="45" rx="4" ry="3" fill="#1a0505"/><rect x="47" y="52" width="26" height="28" rx="5" fill="#6b2f2f"/><path d="M47 58 L32 62 M73 58 L88 62" stroke="#7d9a55" stroke-width="6" stroke-linecap="round"/><circle cx="54" cy="64" r="3" fill="#b3121f"/><path d="M96 22 V34 M90 28 H102" stroke="#ff3b3b" stroke-width="3"/>',
  tv:'<rect x="8" y="12" width="104" height="64" rx="8" fill="#1a0b2e" stroke="#ffd447" stroke-width="3"/><circle cx="60" cy="44" r="22" fill="#3b2a5c" stroke="#ff8a00" stroke-width="3"/><circle cx="52" cy="42" r="7" fill="#ff4d6d"/><circle cx="68" cy="48" r="7" fill="#3a86ff"/><rect x="50" y="76" width="20" height="6" fill="#ffd447"/><rect x="36" y="82" width="48" height="5" rx="2" fill="#ffd447"/>',
- dwarves:'<rect x="6" y="10" width="108" height="80" rx="10" fill="#3f8f2e"/><rect x="38" y="34" width="44" height="30" rx="3" fill="#b9b2a6"/><rect x="32" y="24" width="14" height="40" rx="3" fill="#b9b2a6"/><rect x="74" y="24" width="14" height="40" rx="3" fill="#b9b2a6"/><path d="M60 34V16" stroke="#5c4a3a" stroke-width="2"/><path d="M60 16l12 4-12 4z" fill="#ffd447"/><rect x="54" y="48" width="12" height="16" rx="6" fill="#5c3b1e"/><circle cx="20" cy="74" r="8" fill="#4263eb"/><circle cx="20" cy="66" r="5" fill="#ffd8b0"/><path d="M15 63l5-12 5 12z" fill="#2f9e44"/><circle cx="100" cy="74" r="8" fill="#f08c00"/><circle cx="100" cy="66" r="5" fill="#ffd8b0"/><path d="M95 63l5-12 5 12z" fill="#e03131"/>',
+ live:'<rect x="6" y="10" width="108" height="80" rx="10" fill="#3a0f6e"/><rect x="40" y="16" width="40" height="68" rx="7" fill="#1a0833" stroke="#ff5fa2" stroke-width="3"/><rect x="45" y="22" width="16" height="7" rx="2" fill="#ff2d55"/><rect x="45" y="36" width="14" height="10" rx="2" fill="#e5133a"/><rect x="61" y="36" width="14" height="10" rx="2" fill="#1e6bff"/><rect x="45" y="49" width="14" height="10" rx="2" fill="#f5a200"/><rect x="61" y="49" width="14" height="10" rx="2" fill="#14a44d"/><path d="M60 66l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd447"/><circle cx="20" cy="30" r="6" fill="#ff5fa2"/><circle cx="100" cy="40" r="5" fill="#ffd447"/><circle cx="22" cy="72" r="5" fill="#1e6bff"/><circle cx="98" cy="74" r="6" fill="#14a44d"/>',
+ dwarves:<rect x="6" y="10" width="108" height="80" rx="10" fill="#3f8f2e"/><rect x="38" y="34" width="44" height="30" rx="3" fill="#b9b2a6"/><rect x="32" y="24" width="14" height="40" rx="3" fill="#b9b2a6"/><rect x="74" y="24" width="14" height="40" rx="3" fill="#b9b2a6"/><path d="M60 34V16" stroke="#5c4a3a" stroke-width="2"/><path d="M60 16l12 4-12 4z" fill="#ffd447"/><rect x="54" y="48" width="12" height="16" rx="6" fill="#5c3b1e"/><circle cx="20" cy="74" r="8" fill="#4263eb"/><circle cx="20" cy="66" r="5" fill="#ffd8b0"/><path d="M15 63l5-12 5 12z" fill="#2f9e44"/><circle cx="100" cy="74" r="8" fill="#f08c00"/><circle cx="100" cy="66" r="5" fill="#ffd8b0"/><path d="M95 63l5-12 5 12z" fill="#e03131"/>',
  tvball:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#2f8f4e"/><path d="M60 14V86" stroke="#fff" stroke-width="2"/><circle cx="60" cy="50" r="12" fill="none" stroke="#fff" stroke-width="2"/><circle cx="78" cy="58" r="8" fill="#fff"/><path d="M74 55l4-3 4 3-1 5h-6z" fill="#222"/>',
  tvbomb:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#3a2a1a"/><circle cx="58" cy="56" r="18" fill="#222"/><path d="M68 40q8-10 14-6" stroke="#c9a46a" stroke-width="3" fill="none"/><circle cx="83" cy="33" r="5" fill="#ffb81c"/><circle cx="52" cy="50" r="4" fill="#555"/>',
  tvrace:'<rect x="10" y="14" width="100" height="72" rx="8" fill="#2a2f3a"/><path d="M10 70H110" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/><rect x="34" y="44" width="44" height="18" rx="6" fill="#e5133a"/><rect x="46" y="36" width="22" height="12" rx="4" fill="#ff6b81"/><circle cx="44" cy="64" r="6" fill="#111"/><circle cx="70" cy="64" r="6" fill="#111"/>',
@@ -232,6 +240,7 @@ const file={spyon:'spy-online',drawon:'draw-online'};
 const card=([k,t,d,p,c])=>`<a class="g" href="${file[k]||k}.html" style="--c:${c}"><div class="art"><svg viewBox="0 0 120 100" aria-hidden="true">${I[k]}</svg></div><div class="tx"><b>${t}</b><span>${d}</span><i>${p}</i></div></a>`;
 document.getElementById('one').innerHTML=ONE.map(card).join('');
 document.getElementById('multi').innerHTML=MULTI.map(card).join('');
+document.getElementById('liveg').innerHTML=card(['live','تحدّي البث','أسئلة سريعة لمتابعينك بالبث: نقاط أو إقصاء، والأسرع بيربح وبيطلع اسمه عالشاشة','بث تيك توك · لحد ٢٥٠','#6a1b6e']);
 document.getElementById('tvg').innerHTML=card(['tv','سومو الحلبة','دفّشوا بعض برّا الحلبة لجوّا الحمم! آخر واحد بيضل فوق بيربح','٢ لـ٨ لاعبين','#3b1466'])+card(['dwarves','هجوم الأقزام','جيوش أقزام جاية على القلعة! اضربوا بالسيف وقوسكم بيطخ لحاله، وكل ٥ موجات ملك الأقزام','لاعب واحد لـ٨','#2f6b1f'])+
  [['tvball','كورة المجانين','فرق ضد فرق، شوت ودفشة وأهداف مجنونة','#1f6b3a'],['tvbomb','حرب القنابل','متاهة وقنابل، آخر واحد عايش بيربح','#5a2a12'],['tvrace','سباق السيارات','ميّل التلفون زي الستيرنغ وسابق صحابك','#12305a']]
  .map(([k,t,d,c])=>`<div class="g soon" style="--c:${c}" aria-disabled="true"><div class="art"><svg viewBox="0 0 120 100" aria-hidden="true">${I[k]}</svg></div><div class="tx"><b>${t}</b><span>${d}</span><i>⏳ قريباً</i></div></div>`).join('');
