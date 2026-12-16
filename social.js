@@ -1,6 +1,6 @@
 /* ألعابنا — accounts, profile character, friends, chat and room invites (Firebase). */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInAnonymously, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInAnonymously, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, EmailAuthProvider, linkWithCredential } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const app = initializeApp({
@@ -357,3 +357,133 @@ export function openInvitePicker(game, code) {
 
 window.Social = { unreadCount, onUser, currentProfile, currentUser, openInvitePicker, avatarSVG, GAMES };
 window.dispatchEvent(new Event('social-loaded'));
+
+
+/* ---------- name + code accounts (no email) ----------
+   Every visitor needs an account. The name is the username; the code (4–8 digits) is the password.
+   Under the hood: Firebase email/password, with a made-up address from a hash of the name. */
+const normName = n => clean(n, 20).toLowerCase();
+async function nameMail(n) {
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normName(n))))].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
+  return 'p' + h + '@alaabna.app';
+}
+const pass = c => 'alaabna:' + c;
+const digitsOnly = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
+let creating = false;
+export async function registerAccount(name, code) {
+  name = clean(name, 20); code = digitsOnly(code);
+  if (name.length < 2) throw new Error('name');
+  if (code.length < 4 || code.length > 8) throw new Error('code');
+  const mail = await nameMail(name);
+  creating = true;
+  try {
+    if (me && me.isAnonymous) await linkWithCredential(me, EmailAuthProvider.credential(mail, pass(code)));
+    else await createUserWithEmailAndPassword(auth, mail, pass(code));
+  } catch (e) {
+    creating = false;
+    if (e && (e.code === 'auth/email-already-in-use' || e.code === 'auth/credential-already-in-use')) throw new Error('taken');
+    throw e;
+  }
+  me = auth.currentUser;
+  try {
+    await saveProfile(name, (profile && profile.av) || DEFAULT_AV);
+    await setDoc(doc(db, 'users', me.uid), { guest: false, user: normName(name) }, { merge: true });
+  } finally { creating = false; }
+}
+export async function loginAccount(name, code) {
+  name = clean(name, 20); code = digitsOnly(code);
+  if (!name) throw new Error('name');
+  if (code.length < 4) throw new Error('code');
+  try { await signInWithEmailAndPassword(auth, await nameMail(name), pass(code)); }
+  catch (e) {
+    const c = e && e.code;
+    if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found' || c === 'auth/invalid-login-credentials') throw new Error('wrong');
+    if (c === 'auth/too-many-requests') throw new Error('many');
+    throw e;
+  }
+}
+
+function gateCSS() {
+  if (document.getElementById('gate-css')) return;
+  const st = document.createElement('style'); st.id = 'gate-css';
+  st.textContent = `
+  .gate{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#3b1466 0%,#12061f 65%);direction:rtl;font-family:Cairo,sans-serif;color:#fff;animation:gIn .25s ease-out}
+  @keyframes gIn{from{opacity:0}}
+  .gate .gc{width:min(400px,100%);display:grid;gap:12px;text-align:center}
+  .gate h2{margin:0;font:400 44px Lalezar,Cairo,sans-serif;line-height:1.1;background:linear-gradient(180deg,#fff3b0,#ffb81c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .gate .sub{margin:0 0 4px;opacity:.85;font-size:15px}
+  .gate .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.08);border-radius:18px;padding:5px}
+  .gate .tabs button{min-height:46px;border:0;border-radius:14px;background:none;color:#fff;font:900 16px Cairo,sans-serif;cursor:pointer;opacity:.7}
+  .gate .tabs button.on{background:linear-gradient(180deg,#ffd447,#ff9f1c);color:#2a0f00;opacity:1}
+  .gate label{display:grid;gap:4px;text-align:right;font-weight:900;font-size:14px}
+  .gate input{min-height:56px;border-radius:16px;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font:900 20px Cairo,sans-serif;text-align:center;outline:none;width:100%}
+  .gate input:focus{border-color:#ffd447}
+  .gate input.code{letter-spacing:.3em;direction:ltr}
+  .gate .go{min-height:58px;border:0;border-radius:18px;background:linear-gradient(180deg,#ffd447,#ff9f1c);color:#2a0f00;font:900 20px Cairo,sans-serif;box-shadow:0 6px 0 #b35c00;cursor:pointer}
+  .gate .go:active{transform:translateY(3px);box-shadow:0 3px 0 #b35c00}
+  .gate .go[disabled]{opacity:.6}
+  .gate .hint{font-size:13px;opacity:.75;margin:0}
+  .gate .gerr{min-height:22px;color:#ffb3c1;font-weight:900;margin:0}
+  .gate .alt{background:none;border:0;color:#fff;opacity:.65;text-decoration:underline;font:700 14px Cairo,sans-serif;cursor:pointer;min-height:40px}`;
+  document.head.appendChild(st);
+}
+let gateEl = null, gateMode = 'new';
+function showGate() {
+  if (gateEl) return;
+  gateCSS();
+  const pre = (profile && profile.name) || (() => { try { return localStorage.getItem('alaabnaName') || ''; } catch (e) { return ''; } })();
+  gateEl = document.createElement('div'); gateEl.className = 'gate';
+  gateEl.innerHTML = `<form class="gc" autocomplete="off">
+    <h2>🎮 ألعابنا</h2>
+    <p class="sub">اعمل حسابك بثانية: بس اسم وكود سرّي، بدون إيميل</p>
+    <div class="tabs"><button type="button" data-m="new" class="on">حساب جديد</button><button type="button" data-m="in">عندي حساب</button></div>
+    <label>الاسم<input name="nm" maxlength="20" placeholder="مثلاً: سعيد" value="${esc(pre)}"></label>
+    <label>الكود السرّي<input name="cd" class="code" type="password" inputmode="numeric" maxlength="8" placeholder="٤ أرقام أو أكثر"></label>
+    <label class="cf">أعد الكود<input name="cd2" class="code" type="password" inputmode="numeric" maxlength="8" placeholder="نفس الكود"></label>
+    <p class="hint">احفظ الكود منيح 🔒 بتحتاجه لتدخل من أي تلفون تاني</p>
+    <p class="gerr"></p>
+    <button class="go" type="submit">يلا ندخل</button>
+    <button class="alt" type="button" data-g>أو ادخل بحساب جوجل</button>
+  </form>`;
+  document.body.appendChild(gateEl);
+  const f = gateEl.querySelector('form'), err = gateEl.querySelector('.gerr'), go = gateEl.querySelector('.go');
+  const setMode = m => {
+    gateMode = m;
+    gateEl.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+    gateEl.querySelector('.cf').style.display = m === 'new' ? '' : 'none';
+    gateEl.querySelector('.hint').style.display = m === 'new' ? '' : 'none';
+    go.textContent = m === 'new' ? 'اعمل حسابي' : 'ادخل';
+    err.textContent = '';
+  };
+  setMode(me && !me.isAnonymous ? 'new' : 'new');
+  gateEl.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+  gateEl.querySelector('[data-g]').onclick = async () => { err.textContent = ''; try { await loginGoogle(); } catch (e) { err.textContent = 'ما زبط الدخول بجوجل'; } };
+  const MSG = { name: 'اكتب اسمك (حرفين على الأقل)', code: 'الكود لازم يكون من ٤ لـ٨ أرقام', taken: 'هالاسم محجوز 😅 جرّب اسم تاني، أو اكبس «عندي حساب»', wrong: 'الاسم أو الكود غلط', many: 'محاولات كتير، استنى شوي وجرّب', diff: 'الكودين مش متطابقين' };
+  f.onsubmit = async e => {
+    e.preventDefault(); err.textContent = '';
+    const nm = f.nm.value, cd = f.cd.value;
+    if (gateMode === 'new' && digitsOnly(cd) !== digitsOnly(f.cd2.value)) { err.textContent = MSG.diff; return; }
+    go.disabled = true; const t = go.textContent; go.textContent = '…';
+    try {
+      if (gateMode === 'new') await registerAccount(nm, cd); else await loginAccount(nm, cd);
+      try { localStorage.setItem('alaabnaName', clean(nm, 20)); } catch (e) {}
+    } catch (e2) {
+      err.textContent = MSG[e2 && e2.message] || 'ما زبط، تأكد من الإنترنت وجرّب كمان مرة';
+    }
+    go.disabled = false; go.textContent = t;
+  };
+}
+function hideGate() { if (gateEl) { gateEl.remove(); gateEl = null; } }
+// an account is: signed in (not a guest) with a name on the profile
+onUser((u, p) => {
+  const okAcc = u && !u.isAnonymous && p && p.name;
+  if (okAcc) hideGate();
+  else if (creating) return;
+  else if (u && !u.isAnonymous && !p) {
+    if (window.__autoProf === u.uid) return; window.__autoProf = u.uid;
+    // signed in with Google but no profile yet: make one from the Google name
+    const n = clean(u.displayName || (() => { try { return localStorage.getItem('alaabnaName'); } catch (e) { return ''; } })() || 'لاعب', 20);
+    saveProfile(n, DEFAULT_AV).catch(() => showGate());
+  }
+  else showGate();
+});
