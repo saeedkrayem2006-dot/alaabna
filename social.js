@@ -407,7 +407,7 @@ function gateCSS() {
   if (document.getElementById('gate-css')) return;
   const st = document.createElement('style'); st.id = 'gate-css';
   st.textContent = `
-  .gate{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#3b1466 0%,#12061f 65%);direction:rtl;font-family:Cairo,sans-serif;color:#fff;animation:gIn .25s ease-out}
+  .gate{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#3b1466 0%,#12061f 65%);direction:rtl;font-family:Cairo,sans-serif;color:#fff}
   @keyframes gIn{from{opacity:0}}
   .gate .gc{width:min(400px,100%);display:grid;gap:12px;text-align:center}
   .gate h2{margin:0;font:400 44px Lalezar,Cairo,sans-serif;line-height:1.1;background:linear-gradient(180deg,#fff3b0,#ffb81c);-webkit-background-clip:text;background-clip:text;color:transparent}
