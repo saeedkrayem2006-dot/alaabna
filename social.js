@@ -20,8 +20,12 @@ export const GAMES = {
   spy: { name: 'الجاسوس أونلاين', file: 'spy-online.html' },
   draw: { name: 'ارسم وخمّن أونلاين', file: 'draw-online.html' },
   ladder: { name: 'سلّم الكلمات', file: 'ladder.html' },
-  fake: { name: 'الرسّام الدخيل', file: 'fake.html' }
+  fake: { name: 'الرسّام الدخيل', file: 'fake.html' },
+  tag: { name: 'معركة الكاميرا', file: 'tag.html' },
+  xquiz: { name: 'تحدي الكريسمس', file: 'xquiz.html' }
 };
+// any other room game: use the page it was sent from
+const gameOf = (game, file) => GAMES[game] || { name: 'لعبة أونلاين', file: file || 'index.html' };
 
 /* ---------- character ---------- */
 export const PARTS = {
@@ -184,11 +188,13 @@ export const markRead = uid => { try { localStorage.setItem('alaabnaRead_' + uid
 
 /* ---------- invites ---------- */
 export async function invite(uid, game, code) {
-  const g = GAMES[game]; if (!g || !profile) return;
-  await addDoc(collection(db, 'invites', uid, 'items'), { from: me.uid, name: profile.name, av: profile.av || DEFAULT_AV, game, code: String(code), at: Date.now() });
-  await addDoc(collection(db, 'chats', chatId(me.uid, uid), 'msgs'), { from: me.uid, text: 'تعال العب معي ' + g.name, t: 'inv', game, code: String(code), at: serverTimestamp() }).catch(() => {});
+  if (!me || !profile) throw new Error('signin');
+  const file = (location.pathname.split('/').pop() || 'index.html');
+  const g = gameOf(game, file);
+  await addDoc(collection(db, 'invites', uid, 'items'), { from: me.uid, name: profile.name, av: profile.av || DEFAULT_AV, game: String(game), file: g.file, gname: g.name, code: String(code), at: Date.now() });
+  await addDoc(collection(db, 'chats', chatId(me.uid, uid), 'msgs'), { from: me.uid, text: 'تعال العب معي ' + g.name, t: 'inv', game: String(game), file: g.file, code: String(code), at: serverTimestamp() }).catch(() => {});
 }
-export const joinUrl = (game, code) => (GAMES[game] ? GAMES[game].file : 'index.html') + '?join=' + encodeURIComponent(code);
+export const joinUrl = (game, code, file) => gameOf(game, file).file + '?join=' + encodeURIComponent(code);
 
 /* ---------- floating invite toast (every page) ---------- */
 function injectCSS() {
@@ -211,6 +217,28 @@ function injectCSS() {
   .soc-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-inline-start:6px}.soc-dot.on{background:#2fbf6a}
   .soc-close{margin-top:12px;width:100%;min-height:46px;border-radius:14px;border:2px solid #2b1340;background:none;font:900 16px Cairo,sans-serif;color:#2b1340}
   .soc-empty{opacity:.7;text-align:center;padding:14px}
+  .inv-ov{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(8,4,16,.75);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);direction:rtl;font-family:Cairo,system-ui,sans-serif;animation:socFade .25s}
+  @keyframes socFade{from{opacity:0}}
+  .inv-card{width:min(380px,100%);background:linear-gradient(160deg,#2f1a4d,#140a24);color:#fff;border:1px solid rgba(255,207,51,.45);border-radius:28px;padding:22px 18px 18px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 6px rgba(255,207,51,.08);animation:socPop .35s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes socPop{from{transform:scale(.8);opacity:0}}
+  .inv-card .av{display:inline-grid;place-items:center;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#ffcf33,#ff8a1f);box-shadow:0 0 0 6px rgba(255,207,51,.25);overflow:hidden}
+  .inv-card .av svg{margin-top:18px}
+  .inv-card h3{margin:12px 0 2px;font:400 30px/1.15 Lalezar,Cairo,sans-serif;color:#ffcf33}
+  .inv-card p{margin:0 0 4px;font-size:17px}.inv-card small{display:block;opacity:.7;margin-bottom:16px}
+  .inv-card .r{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+  .inv-card button{min-height:56px;border-radius:18px;border:0;font:900 18px Cairo,sans-serif;cursor:pointer}
+  .inv-card .go{background:linear-gradient(180deg,#3ddc84,#21a35a);color:#fff;box-shadow:0 5px 0 #136b3a}
+  .inv-card .no{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3)}
+  .inv-card .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin-top:14px;overflow:hidden}.inv-card .bar i{display:block;height:100%;background:#ffcf33;animation:socBar 60s linear forwards}
+  @keyframes socBar{to{width:0}}
+  .msg-toast{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9999;width:min(420px,calc(100% - 20px));display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:20px;background:rgba(30,16,52,.92);color:#fff;border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 12px 40px rgba(0,0,0,.45);direction:rtl;font:700 15px Cairo,system-ui,sans-serif;animation:socDown .3s}
+  @keyframes socDown{from{transform:translate(-50%,-30px);opacity:0}}
+  .msg-toast .t{flex:1;line-height:1.35;overflow:hidden}.msg-toast .t small{display:block;font-weight:400;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg-toast button{border:0;border-radius:12px;min-height:40px;padding:0 14px;font:900 14px Cairo,sans-serif;cursor:pointer;background:#ffcf33;color:#2b1340}
+  .msg-toast .x{background:rgba(255,255,255,.12);color:#fff;padding:0 10px}
+  .chat-bub{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(110px + env(safe-area-inset-right));z-index:9991;display:flex;align-items:center;gap:4px;min-height:40px;padding:0 12px;border-radius:99px;background:linear-gradient(180deg,#ffe27a,#ffb21f);color:#2b1340;font:900 18px Cairo,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:bubPulse 1.6s ease-in-out infinite}
+  .chat-bub b{min-width:22px;height:22px;border-radius:11px;background:#ff3b5c;color:#fff;font:900 13px/22px Cairo;text-align:center;padding:0 5px}
+  @keyframes bubPulse{50%{transform:scale(1.08)}}
   .soc-btn{min-height:48px;width:min(440px,100%);border-radius:16px;border:2px dashed currentColor;background:rgba(255,255,255,.12);color:inherit;font:900 17px Cairo,sans-serif;cursor:pointer}`;
   document.head.appendChild(st);
 }
@@ -228,19 +256,77 @@ function startInviteListener() {
     });
   }, () => {});
 }
+function ding(f1, f2) {
+  try { const a = new (window.AudioContext || window.webkitAudioContext)(); [f1, f2].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, a.currentTime + i * .14); g.gain.exponentialRampToValueAtTime(.25, a.currentTime + i * .14 + .02); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + i * .14 + .3); o.connect(g).connect(a.destination); o.start(a.currentTime + i * .14); o.stop(a.currentTime + i * .14 + .32); }); } catch (e) {}
+}
+// a friend's invite: a big card in the middle of the screen with join / decline
 export function showInviteToast(d, done) {
   injectCSS();
-  const g = GAMES[d.game]; if (!g) return done && done();
-  const el = document.createElement('div'); el.className = 'soc-toast';
-  el.innerHTML = `${avatarSVG(d.av, 44)}<div class="t">${esc(d.name)} عزمك<small>${esc(g.name)} · كود ${esc(d.code)}</small></div><button class="go">ادخل</button><button class="no">✕</button>`;
+  const g = d.gname ? { name: d.gname, file: d.file || gameOf(d.game).file } : gameOf(d.game, d.file);
+  const el = document.createElement('div'); el.className = 'inv-ov';
+  el.innerHTML = `<div class="inv-card" role="alertdialog" aria-modal="true"><div class="av">${avatarSVG(d.av, 96)}</div><h3>${esc(d.name)} عزمك! 🎮</h3><p>تعال العب <b>${esc(g.name)}</b></p><small>كود الغرفة ${esc(d.code)}</small><div class="r"><button class="go">✅ ادخل</button><button class="no">❌ رفض</button></div><div class="bar"><i style="width:100%"></i></div></div>`;
   document.body.appendChild(el);
-  try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (e) {}
+  ding(660, 990);
+  try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {}
   const close = () => { el.remove(); done && done(); };
-  el.querySelector('.no').onclick = close;
-  el.querySelector('.go').onclick = () => { done && done(); location.href = joinUrl(d.game, d.code); };
+  el.querySelector('.no').onclick = () => {
+    close();
+    if (me && d.from) addDoc(collection(db, 'chats', chatId(me.uid, d.from), 'msgs'), { from: me.uid, text: 'ما بقدر هلّق 🙏 (رفضت الدعوة)', t: 'm', at: serverTimestamp() }).catch(() => {});
+  };
+  el.querySelector('.go').onclick = () => { done && done(); location.href = g.file + '?join=' + encodeURIComponent(d.code); };
   setTimeout(() => { if (el.isConnected) close(); }, 60000);
 }
-onUser(() => startInviteListener());
+
+/* ---------- new chat messages pop up on every page ---------- */
+let msgStops = {}, friendsStop = null;
+const pageStart = Date.now();
+function startMessageListener() {
+  Object.values(msgStops).forEach(f => f()); msgStops = {};
+  if (friendsStop) { friendsStop(); friendsStop = null; }
+  if (!me || !profile) return;
+  friendsStop = watchFriends(list => {
+    list.forEach(f => {
+      if (msgStops[f.uid]) return;
+      let first = true;
+      msgStops[f.uid] = watchChat(f.uid, ms => {
+        const m = ms[ms.length - 1];
+        latestMsg[f.uid] = m || null; countUnread();
+        if (first) { first = false; return; }
+        if (!m || m.from !== f.uid || m.t === 'inv' || m.ms < pageStart || m.ms <= lastRead(f.uid)) return;
+        if (window.__openChat === f.uid) return;
+        showMessageToast(f, m);
+      }, 1);
+    });
+  });
+}
+// unread chats: a badge on «أصحابي» and a small 💬 bubble on every page
+const latestMsg = {};
+export function unreadCount() { return Object.keys(latestMsg).filter(id => { const m = latestMsg[id]; return m && m.from === id && m.ms > lastRead(id) && window.__openChat !== id; }).length; }
+function countUnread() {
+  const n = unreadCount();
+  window.dispatchEvent(new CustomEvent('chat-unread', { detail: n }));
+  if (/(friends|index)\.html$|\/$/.test(location.pathname)) return;
+  injectCSS();
+  let b = document.getElementById('chatBub');
+  if (!n) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('a'); b.id = 'chatBub'; b.className = 'chat-bub'; b.href = 'friends.html'; b.setAttribute('aria-label', 'رسائل جديدة'); document.body.appendChild(b); }
+  b.innerHTML = '💬<b>' + n + '</b>';
+}
+window.addEventListener('storage', e => { if (e.key && e.key.indexOf('alaabnaRead_') === 0) countUnread(); });
+function showMessageToast(f, m) {
+  injectCSS();
+  document.querySelectorAll('.msg-toast').forEach(x => x.remove());
+  const el = document.createElement('div'); el.className = 'msg-toast';
+  el.innerHTML = `${avatarSVG(f.av, 40)}<div class="t">💬 ${esc(f.name)}<small>${esc(m.text)}</small></div><button class="go">ردّ</button><button class="x" aria-label="سكّر">✕</button>`;
+  document.body.appendChild(el);
+  ding(880, 1320);
+  try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+  el.querySelector('.x').onclick = () => el.remove();
+  el.querySelector('.go').onclick = () => { location.href = 'friends.html?chat=' + encodeURIComponent(f.uid); };
+  setTimeout(() => { if (el.isConnected) el.remove(); }, 8000);
+}
+let lastUid = null, lastHasProf = false;
+onUser((u, p) => { const k = u ? u.uid : null; if (k === lastUid && !!p === lastHasProf) return; lastUid = k; lastHasProf = !!p; startInviteListener(); startMessageListener(); });
 
 /* ---------- invite picker for the game waiting rooms ---------- */
 export function openInvitePicker(game, code) {
@@ -264,10 +350,10 @@ export function openInvitePicker(game, code) {
     box.querySelectorAll('button[data-u]').forEach(b => b.onclick = async () => {
       b.disabled = true; b.textContent = '…';
       try { await invite(b.dataset.u, game, code); sent.add(b.dataset.u); b.textContent = 'انبعتت ✓'; }
-      catch (e) { b.disabled = false; b.textContent = 'جرّب كمان'; }
+      catch (e) { console.error(e); b.disabled = false; b.textContent = 'ما انبعتت، جرّب'; }
     });
   });
 }
 
-window.Social = { onUser, currentProfile, currentUser, openInvitePicker, avatarSVG, GAMES };
+window.Social = { unreadCount, onUser, currentProfile, currentUser, openInvitePicker, avatarSVG, GAMES };
 window.dispatchEvent(new Event('social-loaded'));

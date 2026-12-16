@@ -36,6 +36,7 @@ window.Net = (() => {
         pres[myId] = mine;
         if (isHostMe) {
           clearTimeout(timer);
+          peer.on('disconnected', () => { setTimeout(() => { try { if (peer && peer.disconnected && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 800); });
           peer.on('connection', c => {
             c.on('open', () => { conns.push(c); c.send({ t: 'all', peers: pres }); });
             c.on('data', d => {
@@ -57,6 +58,11 @@ window.Net = (() => {
       });
     });
   }
+
+  // a phone that comes back from the background reconnects its room
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} }
+  });
 
   function list() {
     return Object.keys(pres).filter(id => pres[id] && pres[id].nm).sort().map(id => {
@@ -99,7 +105,12 @@ window.Net = (() => {
       catch (e) {
         const t = e && e.type;
         if (h && t === 'unavailable-id' && (tries || 0) < 3) return go(true, code(), (tries || 0) + 1);
-        if (!h && t === 'peer-unavailable') return err('ما لقينا غرفة بهالكود. تأكد من الكود، وإنه صاحب الغرفة لسا فاتح اللعبة.');
+        if (!h && (t === 'peer-unavailable' || (e && e.message === 'timeout') || t === 'network' || t === 'server-error' || t === 'socket-error') && (tries || 0) < 4) {
+          err('بندوّر على الغرفة… (' + ((tries || 0) + 2) + ')');
+          await new Promise(r => setTimeout(r, 1200 + (tries || 0) * 800));
+          return go(false, c, (tries || 0) + 1);
+        }
+        if (!h && t === 'peer-unavailable') return err('ما لقينا غرفة بهالكود. تأكد من الكود، وإنه صاحب الغرفة لسا فاتح اللعبة وشاشته مضوية.');
         return err('ما زبط الاتصال. تأكد إنك متصل بالإنترنت وجرّب كمان مرة.');
       }
       err(''); isH = h; cur = c;

@@ -108,5 +108,6 @@ $('#go').addEventListener('click',()=>{reset();$('#ov').hidden=true;run=true;acc
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){run=false;$('#t').textContent='وقّفنا ⏸️';$('#n').hidden=true;$('#d').textContent='طلعت من اللعبة. ابدأ من جديد؟';$('#go').textContent='كمان مرة';$('#ov').hidden=false}});
 fit();reset();requestAnimationFrame(loop);
 </script>
+<script src="ui.js"></script>
 </body>
 </html>

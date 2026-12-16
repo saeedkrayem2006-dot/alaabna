@@ -266,5 +266,6 @@ $('#quitB').addEventListener('click',()=>{running=false;cancelAnimationFrame(raf
 $('#flipB').addEventListener('click',async()=>{facing=facing==='user'?'environment':'user';try{await openCam()}catch(e){facing='user';await openCam().catch(()=>{})}});
 addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});
 </script>
+<script src="ui.js"></script>
 </body>
 </html>

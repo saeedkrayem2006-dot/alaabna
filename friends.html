@@ -92,7 +92,8 @@ onUser((u, p) => {
   $('#gate').hidden = true;
   $('#myCode').textContent = p.code || '—';
   if (started) return; started = true;
-  showList();
+  const want = new URLSearchParams(location.search).get('chat');
+  if (want) openChat(want); else showList();
   watchRequests(rs => {
     $('#reqCard').hidden = !rs.length;
     $('#reqs').innerHTML = rs.map(r => `<div class="row"><div class="av">${avatarSVG(r.av, 44)}</div><div class="n">${esc(r.name)}<small>بدّه يصير صاحبك</small></div><div class="acts"><button data-ok="${esc(r.uid)}">اقبل</button><button class="no" data-no="${esc(r.uid)}">لا</button></div></div>`).join('');
@@ -121,9 +122,9 @@ $('#addF').addEventListener('submit', async e => {
 });
 $('#copy').onclick = () => navigator.clipboard && navigator.clipboard.writeText($('#myCode').textContent).then(() => $('#copy').textContent = 'انتسخ ✓', () => {});
 
-function showList() { cur = null; if (chatStop) chatStop(); if (peerStop) peerStop(); chatStop = peerStop = null; $('#list').hidden = false; $('#list').style.display = 'grid'; $('#chat').hidden = true; $('#title').textContent = 'أصحابي'; renderFriends(); }
+function showList() { cur = null; window.__openChat = null; if (chatStop) chatStop(); if (peerStop) peerStop(); chatStop = peerStop = null; $('#list').hidden = false; $('#list').style.display = 'grid'; $('#chat').hidden = true; $('#title').textContent = 'أصحابي'; renderFriends(); }
 function openChat(uid) {
-  cur = uid; $('#list').hidden = true; $('#list').style.display = 'none'; $('#chat').hidden = false; $('#title').textContent = 'شات';
+  cur = uid; window.__openChat = uid; $('#list').hidden = true; $('#list').style.display = 'none'; $('#chat').hidden = false; $('#title').textContent = 'شات';
   $('#log').innerHTML = '<p class="empty">جاري التحميل…</p>';
   peerStop = watchUser(uid, f => { $('#cAv').innerHTML = avatarSVG(f.av, 40); $('#cName').innerHTML = `${esc(f.name)}<small>${esc(ago(f))}</small>`; });
   chatStop = watchChat(uid, ms => {
@@ -131,7 +132,7 @@ function openChat(uid) {
     const log = $('#log');
     log.innerHTML = ms.length ? ms.map(m => {
       const mine = m.from !== uid, tm = new Date(m.ms).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
-      if (m.t === 'inv') { const g = GAMES[m.game]; return `<div class="b inv ${mine ? 'me' : ''}"><div class="t">${mine ? 'عزمته على' : 'عزمك على'} ${esc(g ? g.name : 'لعبة')}<time>كود ${esc(m.code)} · ${tm}</time></div>${!mine && g ? `<a href="${esc(joinUrl(m.game, m.code))}">ادخل</a>` : ''}</div>`; }
+      if (m.t === 'inv') { const g = GAMES[m.game]; return `<div class="b inv ${mine ? 'me' : ''}"><div class="t">${mine ? 'عزمته على' : 'عزمك على'} ${esc(g ? g.name : 'لعبة')}<time>كود ${esc(m.code)} · ${tm}</time></div>${!mine ? `<a href="${esc(joinUrl(m.game, m.code, m.file))}">ادخل</a>` : ''}</div>`; }
       return `<div class="b ${mine ? 'me' : ''}">${esc(m.text)}<time>${tm}</time></div>`;
     }).join('') : '<p class="empty">ما في رسائل لسا. قول مرحبا 👋</p>';
     window.scrollTo(0, document.body.scrollHeight);
@@ -139,7 +140,8 @@ function openChat(uid) {
   setTimeout(() => $('#msgIn').focus(), 50);
 }
 $('#backList').onclick = showList;
-$('#sendF').addEventListener('submit', async e => { e.preventDefault(); const t = $('#msgIn').value.trim(); if (!t || !cur) return; $('#msgIn').value = ''; try { await sendMessage(cur, t); } catch (er) { $('#msgIn').value = t; } });
+function alertBox(t) { const d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#ff3b5c;color:#fff;padding:10px 16px;border-radius:14px;font:900 15px Cairo,sans-serif;z-index:9999;max-width:90%;text-align:center'; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
+$('#sendF').addEventListener('submit', async e => { e.preventDefault(); const t = $('#msgIn').value.trim(); if (!t || !cur) return; $('#msgIn').value = ''; try { await sendMessage(cur, t); } catch (er) { console.error(er); $('#msgIn').value = t; alertBox('ما انبعتت الرسالة. تأكد من الإنترنت وجرّب كمان.'); } });
 $('#unfriend').onclick = async () => { if (!cur) return; const b = $('#unfriend'); if (b.dataset.sure) { await removeFriend(cur).catch(() => {}); b.dataset.sure = ''; b.textContent = 'حذف'; showList(); } else { b.dataset.sure = '1'; b.textContent = 'متأكد؟'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'حذف'; }, 3000); } };
 </script>
 </body>
