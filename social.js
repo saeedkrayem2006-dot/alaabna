@@ -1,4 +1,4 @@
-/* ألعابنا — accounts, profile character, friends, chat and room invites (Firebase). */
+/* طقّة — accounts, profile character, friends, chat and room invites (Firebase). */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInAnonymously, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, EmailAuthProvider, linkWithCredential } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -434,7 +434,7 @@ function showGate() {
   const pre = (profile && profile.name) || (() => { try { return localStorage.getItem('alaabnaName') || ''; } catch (e) { return ''; } })();
   gateEl = document.createElement('div'); gateEl.className = 'gate';
   gateEl.innerHTML = `<form class="gc" autocomplete="off">
-    <h2>🎮 ألعابنا</h2>
+    <h2>🎮 طقّة</h2>
     <p class="sub">اعمل حسابك بثانية: بس اسم وكود سرّي، بدون إيميل</p>
     <div class="tabs"><button type="button" data-m="new" class="on">حساب جديد</button><button type="button" data-m="in">عندي حساب</button></div>
     <label>الاسم<input name="nm" maxlength="20" placeholder="مثلاً: سعيد" value="${esc(pre)}"></label>

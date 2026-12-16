@@ -1,4 +1,4 @@
-/* ألعابنا — shared look for profile and friends pages */
+/* طقّة — shared look for profile and friends pages */
 :root{color-scheme:light dark;--sun:#ffcf33;--ink:light-dark(#2b1340,#fff3e0);--bg:light-dark(#fff7e6,#1c0f2e);--card:light-dark(#ffffff,#2a1a40);--mute:light-dark(#6d5a78,#c9b8d6);--ok:#2fbf6a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}

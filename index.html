@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ألعابنا — ألعاب جماعية للأصحاب على تلفون واحد</title>
+<title>طقّة — ألعاب جماعية للأصحاب على تلفون واحد</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-title" content="ألعابنا">
-<meta name="theme-color" content="#120822">
-<meta name="description" content="ألعابنا: ألعاب جماعية مجانية للشلّة بالعربي على تلفون واحد — المبارزة، حرب البالونات، القنبلة الموقوتة، مين الجاسوس، شد الحبل، ارسم وخمّن ومين الأسرع. بدون تنزيل.">
+<meta name="apple-mobile-web-app-title" content="طقّة">
+<meta name="theme-color" content="#6a2cff">
+<meta name="description" content="طقّة: ألعاب جماعية مجانية للشلّة بالعربي على تلفون واحد — المبارزة، حرب البالونات، القنبلة الموقوتة، مين الجاسوس، شد الحبل، ارسم وخمّن ومين الأسرع. بدون تنزيل.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: cheerful, cute, a gang of four friends inviting you to play.
+VOICE: cheerful, youthful, a real game app — «طقّة».
 IDEA: a game-night arcade cabinet front — a sunny marquee with the four friends, a shelf of game cartridges below.
-PICTURE: the logo — four cute young guys squeezed together, grinning — on a yellow marquee band.
+PICTURE: the طقّة app icon — a gamepad on a yellow comic pop — on a violet-to-pink band.
 COLOUR and TYPE: marquee sun yellow #ffcf33, plum ink #2b1340, each game a candy colour; Lalezar wordmark, Cairo text.
 LAYOUT: hero band with logo + wordmark, then two shelves of game cards (one phone / own phone), 2 columns on phones.
 */
@@ -82,11 +82,15 @@ body{background:
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#fff,transparent),radial-gradient(1.2px 1.2px at 160px 60px,#ffe27a,transparent),radial-gradient(1px 1px at 230px 170px,#fff,transparent);background-size:260px 220px;animation:twk 6s ease-in-out infinite alternate}
 @keyframes twk{to{opacity:.25}}
 .hero,.wrap{position:relative;z-index:1}
-.hero{background:linear-gradient(160deg,#fff0a8 0%,var(--gold1) 25%,var(--gold2) 70%,#ff8a1f 100%);border-radius:0 0 38px 38px;box-shadow:0 20px 60px rgba(255,178,31,.28),inset 0 -6px 0 rgba(0,0,0,.08);padding-bottom:34px}
-.hero::before{background:radial-gradient(circle,rgba(255,255,255,.7),rgba(255,255,255,0) 70%)}
-.hero::after{background:radial-gradient(circle,rgba(255,255,255,.5),rgba(255,255,255,0) 70%)}
-.word{background:linear-gradient(180deg,#3a1760,#1d0b33);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #ff6f61) drop-shadow(0 10px 18px rgba(120,30,0,.35))}
-.tag{display:inline-block;background:rgba(43,19,64,.88);color:#ffe9b0;border-radius:99px;padding:6px 16px;font-size:15px;box-shadow:0 6px 18px rgba(43,19,64,.3);max-width:100%}
+.hero{background:linear-gradient(135deg,#6a2cff 0%,#b42bdc 55%,#ff3d7f 100%);border-radius:0 0 38px 38px;box-shadow:0 20px 60px rgba(180,43,220,.35),inset 0 -6px 0 rgba(0,0,0,.12);padding-bottom:34px}
+.hero::before{background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,0) 70%)}
+.hero::after{background:radial-gradient(circle,rgba(255,228,92,.35),rgba(255,228,92,0) 70%)}
+.brand{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;margin:2px 0 14px;font-size:inherit}
+.appicon{width:clamp(150px,46vw,210px);height:auto;border-radius:23%;box-shadow:0 10px 0 rgba(42,13,77,.45),0 20px 40px rgba(42,13,77,.5),0 0 0 3px rgba(255,255,255,.5);animation:pop 3s ease-in-out infinite}
+@keyframes pop{0%,100%{transform:rotate(-3deg) scale(1)}8%{transform:rotate(1deg) scale(1.05)}16%{transform:rotate(-3deg) scale(1)}}
+@media(prefers-reduced-motion:reduce){.appicon{animation:none}}
+.brand small{font:900 clamp(15px,4.2vw,19px)/1 Cairo;letter-spacing:.5px;color:#ffe45c;text-shadow:0 2px 0 rgba(42,13,77,.6)}
+.tag{display:inline-block;background:rgba(42,13,77,.75);color:#fff3c4;border-radius:99px;padding:6px 16px;font-size:15px;box-shadow:0 6px 18px rgba(43,19,64,.3);max-width:100%}
 .acct a{background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .cats{background:rgba(18,8,34,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:0 0 18px 18px;padding:12px 4px}
 .cats button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#f3e8ff;transition:transform .15s,background .2s}
@@ -110,49 +114,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 
 <header class="hero">
   <nav class="acct"><a href="me.html" id="meLink">👤 اعمل شخصيتك</a><a href="friends.html" id="frLink">أصحابي</a></nav>
-  <svg class="logo" viewBox="0 0 440 200" role="img" aria-label="لوغو ألعابنا: أربع شباب مبسوطين">
-    <defs>
-      <g id="eyes"><ellipse cx="-11" cy="2" rx="5" ry="6.5" fill="#2b1340"/><ellipse cx="11" cy="2" rx="5" ry="6.5" fill="#2b1340"/><circle cx="-9" cy="-1" r="2" fill="#fff"/><circle cx="13" cy="-1" r="2" fill="#fff"/></g>
-      <g id="blush"><ellipse cx="-22" cy="14" rx="7" ry="4" fill="#ff8a8a" opacity=".55"/><ellipse cx="22" cy="14" rx="7" ry="4" fill="#ff8a8a" opacity=".55"/></g>
-    </defs>
-    <!-- 1: curly hair, coral hoodie -->
-    <g transform="translate(60 0)"><g class="f" style="animation-delay:0.0s">
-      <path d="M-46 200 Q-46 140 0 136 Q46 140 46 200 Z" fill="#ff6f61"/>
-      <path d="M-14 140 Q0 152 14 140" stroke="#fff" stroke-width="4" fill="none"/>
-      <circle cy="92" r="44" fill="#c98b5e"/>
-      <g fill="#2b1a12"><circle cx="-30" cy="62" r="15"/><circle cx="-12" cy="52" r="16"/><circle cx="8" cy="50" r="16"/><circle cx="27" cy="58" r="15"/><circle cx="38" cy="74" r="11"/><circle cx="-40" cy="78" r="10"/></g>
-      <g transform="translate(0 94)"><use href="#eyes"/><use href="#blush"/><path d="M-12 16 Q0 28 12 16" stroke="#2b1340" stroke-width="4" fill="none" stroke-linecap="round"/></g>
-    </g>
-    </g>
-    <!-- 2: backwards cap, teal tee -->
-    <g transform="translate(162 -6)"><g class="f" style="animation-delay:0.3s">
-      <path d="M-46 206 Q-46 146 0 142 Q46 146 46 206 Z" fill="#1fc9b6"/>
-      <circle cy="96" r="44" fill="#f2c9a0"/>
-      <path d="M-44 86 Q-42 44 0 42 Q42 44 44 86 Z" fill="#3a6df0"/>
-      <path d="M-40 82 Q-52 86 -55 79 Q-50 72 -38 75 Z" fill="#2a52c4"/>
-      <circle cy="44" r="5" fill="#ffcf33"/>
-      <g transform="translate(0 100)"><use href="#eyes"/><use href="#blush"/><path d="M-14 14 Q0 30 14 14 Z" fill="#2b1340"/><path d="M-8 22 Q0 27 8 22" fill="#ff6f61"/></g>
-    </g>
-    </g>
-    <!-- 3: spiky orange hair, glasses, yellow-green tee -->
-    <g transform="translate(270 -2)"><g class="f" style="animation-delay:0.6s">
-      <path d="M-46 202 Q-46 142 0 138 Q46 142 46 202 Z" fill="#8bd346"/>
-      <circle cy="94" r="44" fill="#ffd8b5"/>
-      <path d="M-42 78 L-36 44 L-22 62 L-14 34 L0 58 L10 32 L18 58 L32 40 L34 64 L44 60 L42 82 Q0 64 -42 78 Z" fill="#ff8a1f"/>
-      <g transform="translate(0 96)"><circle cx="-12" cy="1" r="11" fill="#fff" stroke="#2b1340" stroke-width="3.5"/><circle cx="12" cy="1" r="11" fill="#fff" stroke="#2b1340" stroke-width="3.5"/><line x1="-1" y1="0" x2="1" y2="0" stroke="#2b1340" stroke-width="3.5"/><circle cx="-11" cy="2" r="4.5" fill="#2b1340"/><circle cx="13" cy="2" r="4.5" fill="#2b1340"/><use href="#blush"/><path d="M-10 18 Q0 26 10 18" stroke="#2b1340" stroke-width="4" fill="none" stroke-linecap="round"/></g>
-    </g>
-    </g>
-    <!-- 4: side part, headphones, purple tee -->
-    <g transform="translate(378 2)"><g class="f" style="animation-delay:0.9s">
-      <path d="M-46 198 Q-46 138 0 134 Q46 138 46 198 Z" fill="#9b5de5"/>
-      <circle cy="90" r="44" fill="#a8704a"/>
-      <path d="M-44 84 Q-46 42 2 42 Q44 42 44 74 Q20 56 -10 58 Q-30 62 -44 84 Z" fill="#4a2a16"/>
-      <path d="M-48 92 Q-52 30 0 28 Q52 30 48 92" stroke="#2b1340" stroke-width="7" fill="none"/>
-      <rect x="-56" y="80" width="16" height="28" rx="8" fill="#ff6f61"/><rect x="40" y="80" width="16" height="28" rx="8" fill="#ff6f61"/>
-      <g transform="translate(0 92)"><use href="#eyes"/><use href="#blush"/><path d="M-12 16 Q-2 26 12 14" stroke="#2b1340" stroke-width="4" fill="none" stroke-linecap="round"/></g>
-    </g></g>
-  </svg>
-  <h1 class="word">ألعابنا</h1>
+  <h1 class="brand"><img class="appicon" src="icon-512.png" width="512" height="512" alt="طقّة"><small>ألعاب الشلّة</small></h1>
   <p class="tag">٣٣ لعبة للشلّة ولإلك لحالك · 🎄 ألعاب الكريسمس وصلت! · على تلفون واحد أو كل واحد على تلفونه · مجاناً</p>
 </header>
 

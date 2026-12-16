@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>دبلجة الشلّة — ألعابنا</title>
+<title>دبلجة الشلّة — طقّة</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-title" content="ألعابنا">
+<meta name="apple-mobile-web-app-title" content="طقّة">
 <meta name="theme-color" content="#ffcf33">
 <meta name="description" content="دبلجة الشلّة: كل واحد بيسجّل صوته على مشهد كرتون، وبالآخر بتطلع الحلقة كاملة بأصواتكم وبتحمّلوها فيديو.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -80,7 +80,7 @@ video.full{width:100%;border-radius:12px;background:#000}
 </style>
 </head>
 <body>
-<a class="home" href="index.html">→ ألعابنا</a>
+<a class="home" href="index.html">→ طقّة</a>
 
 <!-- setup -->
 <section class="screen on" id="setup">
@@ -94,7 +94,7 @@ video.full{width:100%;border-radius:12px;background:#000}
   <div class="card">
     <b class="t">كم مشهد بالحلقة؟</b>
     <div class="seg" id="nseg"><button data-n="3">٣</button><button data-n="4" class="on">٤</button><button data-n="6">٦</button><button data-n="8">٨</button></div>
-    <label class="tog">مشاهد ألعابنا (كرتون من عنّا)<input type="checkbox" id="useB" checked></label>
+    <label class="tog">مشاهد طقّة (كرتون من عنّا)<input type="checkbox" id="useB" checked></label>
     <label class="tog"><span>مشاهدي من التلفون <span class="badge" id="myCount">٠</span></span><input type="checkbox" id="useC" checked></label>
     <label class="tog">فرجيني الجملة المقترحة<input type="checkbox" id="useCue" checked></label>
   </div>
@@ -109,7 +109,7 @@ video.full{width:100%;border-radius:12px;background:#000}
   <p class="note">المقاطع بتنحفظ على هالتلفون بس، وما بتنرفع على الإنترنت.</p>
   <label class="big" style="display:grid;place-items:center">＋ ضيف مشهد من التلفون<input type="file" id="fileIn" accept="video/*" hidden></label>
   <div class="lib" id="mine"></div>
-  <h2 style="margin-top:8px">مشاهد ألعابنا</h2>
+  <h2 style="margin-top:8px">مشاهد طقّة</h2>
   <div class="lib" id="builtins"></div>
   <button class="ghost" id="libBack">رجوع</button>
 </section>
@@ -365,7 +365,7 @@ async function getMic(){if(mic)return mic;mic=await navigator.mediaDevices.getUs
 $('#startB').addEventListener('click',async()=>{
   $('#serr').hidden=true;
   let pool=[];if($('#useB').checked)pool=pool.concat(BUILTIN);if($('#useC').checked)pool=pool.concat(MY);
-  if(!pool.length){$('#serr').textContent='اختار مشاهد ألعابنا أو ضيف مشاهد من التلفون.';$('#serr').hidden=false;return}
+  if(!pool.length){$('#serr').textContent='اختار مشاهد طقّة أو ضيف مشاهد من التلفون.';$('#serr').hidden=false;return}
   let picks=shuffle(pool);while(picks.length<N)picks=picks.concat(shuffle(pool));picks=picks.slice(0,N);
   const order=shuffle(players);
   ep=picks.map((sc,i)=>({sc,who:order[i%order.length],audio:null}));
@@ -427,7 +427,7 @@ $('#exportB').addEventListener('click',async()=>{
     const holdCard=async(t,s,ms)=>{const end=performance.now()+ms;while(performance.now()<end){card(cv,t,s);await sleep(1000/30)}};
     await holdCard('حلقة الشلّة 🎬','بطولة: '+names,1800);
     for(let i=0;i<ep.length;i++){await prep(ep[i].sc);const src=ac.createBufferSource();src.buffer=bufs[i];src.connect(dest);src.connect(ac.destination);src.start();await playScene(cv,ep[i].sc);try{src.stop()}catch(e){}}
-    await holdCard('النهاية 😂','ألعابنا',1500);
+    await holdCard('النهاية 😂','طقّة',1500);
     mr.stop();await done;
     const type=(mr.mimeType||vm||'video/webm').split(';')[0],ext=type.includes('mp4')?'mp4':'webm';
     const blob=new Blob(chunks,{type}),url=URL.createObjectURL(blob);

@@ -1,4 +1,4 @@
-/* ألعابنا — shared look for the own-phone games; each page sets --bg, --bg2, --acc, --acc-ink */
+/* طقّة — shared look for the own-phone games; each page sets --bg, --bg2, --acc, --acc-ink */
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(circle at 50% 0%,var(--bg2),var(--bg) 70%);color:#fff;font:16px/1.5 Cairo,system-ui,sans-serif;user-select:none;-webkit-user-select:none}

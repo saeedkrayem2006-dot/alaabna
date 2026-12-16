@@ -1,4 +1,4 @@
-/* ألعابنا — shared camera eye for the movement games.
+/* طقّة — shared camera eye for the movement games.
    Finds up to 4 people, gives each one a fixed colour, and keeps that colour on the same person:
    it matches people frame to frame by where they are, where they were heading, and their shirt colour,
    and it can pick a player up again after they step out of the picture for a moment. */

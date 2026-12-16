@@ -1,4 +1,4 @@
-/* ألعابنا — room helper for the public site, phone-to-phone with PeerJS.
+/* طقّة — room helper for the public site, phone-to-phone with PeerJS.
    The host's phone opens a peer named after the room code; the others connect to it.
    Every phone keeps one presence object {nm, host, st, a, ...}; the host relays everyone's
    presence to everyone, so the games work exactly like inside Claude. */

@@ -1,4 +1,4 @@
-/* ألعابنا — shared bits for every game page: the exit button, and friends' invites and messages. */
+/* طقّة — shared bits for every game page: the exit button, and friends' invites and messages. */
 (function () {
   // invites and chat messages pop up on every page
   if (!document.querySelector('script[src="social.js"]')) {
