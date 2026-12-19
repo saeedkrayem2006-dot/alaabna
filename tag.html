@@ -269,7 +269,7 @@ LAYOUT: lobby centred; in the fight everything sits on top of the camera, thumbs
 const $=s=>document.querySelector(s),AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
-const COUNT=30,START_HP=100,START_COINS=100,TIME_LEN=300,RESPAWN=10;
+const COUNT=30,START_HP=500,START_COINS=100,TIME_LEN=300,RESPAWN=10;
 // weapons: d damage, m magazine, i ms between shots, r reload ms
 const W={p:{n:'فيكتور',e:'🔫',d:20,m:8,i:380,r:1400,c:0,R:40},
  s:{n:'شوزن',e:'💥',d:45,m:5,i:900,r:2200,c:350,R:15,t:'قوي من قريب (أقل من ٨ متر)، مداه ١٥ متر'},
@@ -283,7 +283,7 @@ function placeGun(id){const g=document.getElementById('gun'),im=document.getElem
     im.style.height=h+'px';im.style.left=L+'px';im.style.top=T+'px';fl.style.width=(w*.3)+'px';fl.style.left=tx+'px';fl.style.top=ty+'px'};if(im.complete&&im.naturalWidth)set();im.onload=set}
 addEventListener('resize',()=>{try{placeGun(window.__gunId)}catch(e){}});
 const GUNS={p:'vector',s:'shot',r:'m4',k:'sniper'};
-const ITEMS={heal:{n:'علاج',e:'🩹',c:100,t:'بيرجّعلك ٤٠ دم'},armor:{n:'طوّر دمّك',e:'❤️‍🔥',c:250,t:'+٢٥ لأقصى دم (لحد ٢٠٠)'},shield:{n:'درع ٥ ثواني',e:'🛡️',c:150,t:'ما حدا بيقدر يطخّك ٥ ثواني'},radar:{n:'رادار ١٥ ثانية',e:'📡',c:200,t:'بيورجيك وين الباقيين حواليك'}};
+const ITEMS={heal:{n:'علاج',e:'🩹',c:100,t:'بيرجّعلك ١٥٠ دم'},armor:{n:'طوّر دمّك',e:'❤️‍🔥',c:250,t:'+١٠٠ لأقصى دم (لحد ٨٠٠)'},shield:{n:'درع ٥ ثواني',e:'🛡️',c:150,t:'ما حدا بيقدر يطخّك ٥ ثواني'},radar:{n:'رادار ١٥ ثانية',e:'📡',c:200,t:'بيورجيك وين الباقيين حواليك'}};
 const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
 const layer=(id,on)=>$('#'+id).classList.toggle('on',on);
 let st=null,off=0,ac;
@@ -341,8 +341,8 @@ function hostStep(){if(!st||!st.P)return;const t=Date.now();let s=null;const P=(
       S.P[e.t]=nt;S.P[id]=nm}
     if(e.k==='buy'){const w=W[e.i],it=ITEMS[e.i];
       if(w&&!me.w.includes(e.i)&&me.c>=w.c)S.P[id]={...me,c:me.c-w.c,w:[...me.w,e.i]};
-      else if(it&&me.c>=it.c&&me.al){const n={...me,c:me.c-it.c};if(e.i==='heal')n.hp=Math.min(n.mx,n.hp+40);if(e.i==='armor'){if(n.mx>=200)return;n.mx+=25;n.hp+=25}if(e.i==='shield')n.sh=t+5000;if(e.i==='radar')n.rd=t+15000;S.P[id]=n}}
-    if(e.k==='loot'&&me.al&&S.ph==='play'&&t-(H.loot[id]||0)>12000){H.loot[id]=t;S.P[id]={...me,c:me.c+Math.min(250,Math.max(0,e.v|0)),hp:e.hp?Math.min(me.mx,me.hp+25):me.hp}}
+      else if(it&&me.c>=it.c&&me.al){const n={...me,c:me.c-it.c};if(e.i==='heal')n.hp=Math.min(n.mx,n.hp+150);if(e.i==='armor'){if(n.mx>=800)return;n.mx+=100;n.hp+=100}if(e.i==='shield')n.sh=t+5000;if(e.i==='radar')n.rd=t+15000;S.P[id]=n}}
+    if(e.k==='loot'&&me.al&&S.ph==='play'&&t-(H.loot[id]||0)>12000){H.loot[id]=t;S.P[id]={...me,c:me.c+Math.min(250,Math.max(0,e.v|0)),hp:e.hp?Math.min(me.mx,me.hp+100):me.hp}}
   })});
   if(s)push(s)}
 
@@ -451,11 +451,11 @@ $('#items').addEventListener('click',e=>{const b=e.target.closest('button[data-b
 // money and gifts pop up on the camera now and then — tap to grab
 function lootTick(){const p=myP();if(!st||st.ph!=='play'||!p||!p.al)return;const t=performance.now();if(!lootT)lootT=t+8000+Math.random()*10000;if(t<lootT)return;lootT=t+18000+Math.random()*20000;
   const gift=Math.random()<.35,b=document.createElement('button');b.className='loot';b.textContent=gift?'🎁':'💰';b.style.left=(15+Math.random()*70)+'%';b.style.top=(25+Math.random()*45)+'%';b.setAttribute('aria-label',gift?'هدية':'فلوس');
-  b.onclick=()=>{const v=gift?[50,100,200][Math.floor(Math.random()*3)]:60+Math.floor(Math.random()*5)*10,hp=gift&&Math.random()<.4;send({k:'loot',v,hp:hp?1:0});say(`+${AR(v)} 💰${hp?' و ❤️ +٢٥':''}`,1300);snd(1200,.08,'triangle',.07);b.remove()};
+  b.onclick=()=>{const v=gift?[50,100,200][Math.floor(Math.random()*3)]:60+Math.floor(Math.random()*5)*10,hp=gift&&Math.random()<.4;send({k:'loot',v,hp:hp?1:0});say(`+${AR(v)} 💰${hp?' و ❤️ +١٠٠':''}`,1300);snd(1200,.08,'triangle',.07);b.remove()};
   $('#loots').appendChild(b);setTimeout(()=>b.remove(),6000)}
 let ctT;
 function fightUI(){const p=myP();if(!p)return;const t=hnow();
-  $('#hpi').style.height=(p.hp/p.mx*100)+'%';$('#vig').classList.toggle('low',p.al&&p.hp<35);qUI(p);$('#hpt').textContent=p.hp+(p.sh>t?'🛡️':'');$('#hp').classList.toggle('low',p.hp<35);
+  $('#hpi').style.height=(p.hp/p.mx*100)+'%';$('#vig').classList.toggle('low',p.al&&p.hp<p.mx*.3);qUI(p);$('#hpt').textContent=p.hp+(p.sh>t?'🛡️':'');$('#hp').classList.toggle('low',p.hp<p.mx*.3);
   $('#coins').textContent='💰 '+AR(p.c);$('#kills').textContent='💀 '+AR(p.k);$('#alive').textContent='👥 '+AR(Object.values(st.P).filter(q=>q.al).length);
   if(prevHp!=null&&p.hp<prevHp&&p.al){$('#fl').classList.remove('go');void $('#fl').offsetWidth;$('#fl').classList.add('go');try{navigator.vibrate&&navigator.vibrate([80,40,80])}catch(e){}snd(140,.2,'sawtooth',.07)}prevHp=p.hp;
   if(!p.w.includes(wsel))wsel='p';$('#wB').innerHTML='<img alt="" src="gun-'+GUNS[wsel]+'.webp" style="width:76%;height:76%;object-fit:contain">'+'<small>'+W[wsel].n+(p.w.length>1?' ⇄':'')+'</small>';ammoUI();
